@@ -50,13 +50,17 @@ async function DashboardContent() {
                     </p>
                 ) : (
                     tontines.map((t) => (
-                        <div key={t.id} className="rounded border p-3">
+                        <Link
+                            key={t.id}
+                            href={`/tontines/${t.id}`}
+                            className="block rounded border p-3 hover:bg-white/5"
+                        >
                             <p className="font-semibold">{t.name}</p>
                             <p className="text-sm opacity-70">
                                 {t.contribution_amount.toLocaleString("fr-FR")} FCFA ·{" "}
                                 {FREQUENCIES[t.frequency] ?? t.frequency}
                             </p>
-                        </div>
+                        </Link>
                     ))
                 )}
             </div>

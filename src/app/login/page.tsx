@@ -4,6 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
+const inputClass =
+    "w-full rounded border border-gray-400 bg-white p-2 text-black placeholder:text-gray-500";
+
 export default function LoginPage() {
     const router = useRouter();
     const supabase = createClient();
@@ -19,31 +22,28 @@ export default function LoginPage() {
         setLoading(true);
         setMessage("");
 
-        if (mode === "signup") {
-            const { error } = await supabase.auth.signUp({
-                email,
-                password,
-                options: { data: { full_name: fullName } },
-            });
-            if (error) {
-                setMessage(error.message);
-                setLoading(false);
-                return;
-            }
-        } else {
-            const { error } = await supabase.auth.signInWithPassword({
-                email,
-                password,
-            });
-            if (error) {
-                setMessage(error.message);
-                setLoading(false);
-                return;
-            }
-        }
+        try {
+            const result =
+                mode === "signup"
+                    ? await supabase.auth.signUp({
+                        email,
+                        password,
+                        options: { data: { full_name: fullName } },
+                    })
+                    : await supabase.auth.signInWithPassword({ email, password });
 
-        router.push("/dashboard");
-        router.refresh();
+            if (result.error) {
+                setMessage(result.error.message);
+                return;
+            }
+
+            router.push("/dashboard");
+            router.refresh();
+        } catch {
+            setMessage("Impossible de joindre le serveur. Vérifie ta connexion.");
+        } finally {
+            setLoading(false);
+        }
     }
 
     return (
@@ -55,7 +55,7 @@ export default function LoginPage() {
 
                 {mode === "signup" && (
                     <input
-                        className="w-full rounded border p-2 text-black"
+                        className={inputClass}
                         placeholder="Nom complet"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
@@ -63,7 +63,7 @@ export default function LoginPage() {
                 )}
 
                 <input
-                    className="w-full rounded border p-2 text-black"
+                    className={inputClass}
                     type="email"
                     placeholder="Email"
                     value={email}
@@ -71,7 +71,7 @@ export default function LoginPage() {
                 />
 
                 <input
-                    className="w-full rounded border p-2 text-black"
+                    className={inputClass}
                     type="password"
                     placeholder="Mot de passe (6 caractères minimum)"
                     value={password}

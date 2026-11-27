@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
+const inputClass =
+    "w-full rounded border border-gray-400 bg-white p-2 text-black placeholder:text-gray-500";
+
 export default function NewTontinePage() {
     const router = useRouter();
     const supabase = createClient();
@@ -52,7 +55,6 @@ export default function NewTontinePage() {
                 return;
             }
 
-            // Ajouter le créateur comme premier membre (admin)
             const { error: memberError } = await supabase.from("members").insert({
                 tontine_id: tontine.id,
                 user_id: user.id,
@@ -81,14 +83,14 @@ export default function NewTontinePage() {
                 <h1 className="text-2xl font-bold">Nouvelle tontine</h1>
 
                 <input
-                    className="w-full rounded border p-2 text-black"
+                    className={inputClass}
                     placeholder="Nom (ex : Tontine des amis)"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                 />
 
                 <input
-                    className="w-full rounded border p-2 text-black"
+                    className={inputClass}
                     type="number"
                     min="1"
                     placeholder="Montant de la cotisation (FCFA)"
@@ -97,7 +99,7 @@ export default function NewTontinePage() {
                 />
 
                 <select
-                    className="w-full rounded border p-2 text-black"
+                    className={inputClass}
                     value={frequency}
                     onChange={(e) => setFrequency(e.target.value)}
                 >
@@ -109,7 +111,7 @@ export default function NewTontinePage() {
                 <div>
                     <label className="mb-1 block text-sm">Date de début</label>
                     <input
-                        className="w-full rounded border p-2 text-black"
+                        className={inputClass}
                         type="date"
                         value={startDate}
                         onChange={(e) => setStartDate(e.target.value)}
