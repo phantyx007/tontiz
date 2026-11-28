@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -20,6 +20,27 @@ export default function NewTontinePage() {
     const [startDate, setStartDate] = useState("");
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
+
+    // Reprend les infos saisies dans le simulateur de la page d'accueil
+    useEffect(() => {
+        try {
+            const raw = localStorage.getItem("tontiz-draft");
+            if (!raw) return;
+            const draft = JSON.parse(raw);
+            if (draft.name) setName(String(draft.name));
+            if (draft.amount) setAmount(String(draft.amount));
+            if (
+                draft.frequency === "weekly" ||
+                draft.frequency === "biweekly" ||
+                draft.frequency === "monthly"
+            ) {
+                setFrequency(draft.frequency);
+            }
+            if (draft.startDate) setStartDate(String(draft.startDate));
+        } catch {
+            // brouillon illisible : on ignore
+        }
+    }, []);
 
     async function handleSubmit() {
         setMessage("");
@@ -70,7 +91,13 @@ export default function NewTontinePage() {
                 return;
             }
 
-            router.push("/dashboard");
+            try {
+                localStorage.removeItem("tontiz-draft");
+            } catch {
+                // ignoré
+            }
+
+            router.push(`/tontines/${tontine.id}`);
             router.refresh();
         } catch {
             setMessage(t("error.server"));

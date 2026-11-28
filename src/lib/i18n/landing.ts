@@ -1,5 +1,14 @@
+type Plan = {
+    name: string;
+    price: string;
+    tag: string;
+    items: string[];
+    cta: string;
+};
+
 type Content = {
     nav: {
+        demo: string;
         features: string;
         how: string;
         pricing: string;
@@ -14,6 +23,28 @@ type Content = {
         cta: string;
         secondary: string;
         note: string;
+    };
+    demo: {
+        title: string;
+        subtitle: string;
+        name: string;
+        amount: string;
+        members: string;
+        frequency: string;
+        weekly: string;
+        biweekly: string;
+        monthly: string;
+        startDate: string;
+        submit: string;
+        error: string;
+        pot: string;
+        scheduleTitle: string;
+        round: string;
+        member: string;
+        cycle: string;
+        more: string;
+        cta: string;
+        ctaNote: string;
     };
     problem: {
         title: string;
@@ -34,13 +65,7 @@ type Content = {
     pricing: {
         title: string;
         subtitle: string;
-        plans: {
-            name: string;
-            price: string;
-            tag: string;
-            items: string[];
-            cta: string;
-        }[];
+        plans: Plan[];
     };
     faq: {
         title: string;
@@ -58,6 +83,7 @@ type Content = {
 export const landing: Record<"fr" | "en", Content> = {
     fr: {
         nav: {
+            demo: "Essayer",
             features: "Fonctionnalités",
             how: "Comment ça marche",
             pricing: "Tarifs",
@@ -66,13 +92,36 @@ export const landing: Record<"fr" | "en", Content> = {
             login: "Connexion",
         },
         hero: {
-            badge: "Pour les tontines et groupes d'épargne",
+            badge: "Pour les tontines, associations et groupes d'épargne",
             title: "Gérez votre tontine sans cahier, sans disputes.",
             subtitle:
-                "Tontiz suit les cotisations, affiche qui a payé et qui est en retard, et vous aide à relancer en un clic. Fini les oublis et le manque de confiance.",
-            cta: "Créer ma tontine gratuitement",
-            secondary: "Voir comment ça marche",
-            note: "Gratuit pour commencer · Fonctionne sur téléphone",
+                "Voyez en 30 secondes votre cagnotte et votre calendrier, sans créer de compte. Puis suivez qui a payé et relancez en un clic.",
+            cta: "Voir mon calendrier",
+            secondary: "Comment ça marche",
+            note: "Sans inscription pour essayer · Fonctionne sur téléphone",
+        },
+        demo: {
+            title: "Essayez avec votre tontine",
+            subtitle: "Remplissez 4 champs. Aucun compte nécessaire.",
+            name: "Nom de la tontine (facultatif)",
+            amount: "Cotisation par membre (FCFA)",
+            members: "Nombre de membres",
+            frequency: "Fréquence",
+            weekly: "Chaque semaine",
+            biweekly: "Toutes les 2 semaines",
+            monthly: "Chaque mois",
+            startDate: "Date de début",
+            submit: "Voir mon calendrier",
+            error: "Indique un montant, un nombre de membres (2 à 50) et une date.",
+            pot: "Cagnotte à chaque tour : {amount} FCFA",
+            scheduleTitle: "Votre calendrier",
+            round: "Tour {n}",
+            member: "Membre {n}",
+            cycle: "{n} tours · fin prévue le {date}",
+            more: "+ {n} autres tours",
+            cta: "Enregistrer cette tontine gratuitement",
+            ctaNote:
+                "Vous créez votre compte ensuite : vos informations sont déjà prêtes.",
         },
         problem: {
             title: "Pourquoi Tontiz ?",
@@ -123,12 +172,12 @@ export const landing: Record<"fr" | "en", Content> = {
             title: "Comment ça marche",
             items: [
                 {
-                    title: "Créez votre tontine",
-                    text: "Donnez un nom, le montant de la cotisation, la fréquence et la date de début.",
+                    title: "Simulez votre tontine",
+                    text: "Montant, nombre de membres, fréquence : votre calendrier s'affiche tout de suite.",
                 },
                 {
-                    title: "Ajoutez vos membres",
-                    text: "Saisissez leur nom et leur numéro, puis générez les tours en un clic.",
+                    title: "Enregistrez-la",
+                    text: "Créez votre compte gratuit. Vos informations sont déjà remplies. Ajoutez ensuite vos membres.",
                 },
                 {
                     title: "Suivez et relancez",
@@ -137,8 +186,9 @@ export const landing: Record<"fr" | "en", Content> = {
             ],
         },
         pricing: {
-            title: "Des tarifs simples",
-            subtitle: "Commencez gratuitement. Les prix de l'offre Pro sont indicatifs.",
+            title: "Des tarifs selon la taille de votre groupe",
+            subtitle:
+                "Commencez gratuitement, passez à un palier supérieur quand votre groupe grandit. Prix et limites indicatifs.",
             plans: [
                 {
                     name: "Gratuit",
@@ -146,7 +196,7 @@ export const landing: Record<"fr" | "en", Content> = {
                     tag: "Disponible",
                     items: [
                         "1 tontine",
-                        "Jusqu'à 10 membres",
+                        "Jusqu'à 5 membres",
                         "Suivi des cotisations",
                         "Relance WhatsApp en un clic",
                     ],
@@ -154,14 +204,39 @@ export const landing: Record<"fr" | "en", Content> = {
                 },
                 {
                     name: "Pro",
-                    price: "À partir de 2 000 FCFA / mois",
+                    price: "2 000 FCFA / mois",
                     tag: "Bientôt",
                     items: [
-                        "Plusieurs tontines",
-                        "Membres illimités",
-                        "Rappels SMS automatiques",
-                        "Paiement Mobile Money",
+                        "Jusqu'à 3 tontines",
+                        "Jusqu'à 30 membres par tontine",
+                        "Historique complet",
                         "Export PDF",
+                    ],
+                    cta: "Me prévenir",
+                },
+                {
+                    name: "Standard",
+                    price: "5 000 FCFA / mois",
+                    tag: "Bientôt",
+                    items: [
+                        "Jusqu'à 10 groupes",
+                        "Jusqu'à 100 membres par groupe",
+                        "Plusieurs gestionnaires",
+                        "Rapports par tour",
+                        "Cotisations par Mobile Money",
+                    ],
+                    cta: "Me prévenir",
+                },
+                {
+                    name: "Premium",
+                    price: "15 000 FCFA / mois",
+                    tag: "Bientôt",
+                    items: [
+                        "Jusqu'à 50 groupes",
+                        "Jusqu'à 300 membres par groupe",
+                        "Tout le palier Standard",
+                        "Export des données",
+                        "Support prioritaire",
                     ],
                     cta: "Me prévenir",
                 },
@@ -176,7 +251,11 @@ export const landing: Record<"fr" | "en", Content> = {
                 },
                 {
                     q: "Est-ce vraiment gratuit ?",
-                    a: "Oui, vous pouvez créer une tontine gratuitement et suivre vos cotisations. Une offre Pro avec plus de fonctionnalités arrivera plus tard.",
+                    a: "Oui. Vous pouvez essayer sans compte, puis créer une tontine gratuitement. Des offres Pro, Standard et Premium arriveront pour les groupes plus grands.",
+                },
+                {
+                    q: "Tontiz convient-il aux associations et aux entreprises ?",
+                    a: "Oui. Les paliers Standard et Premium sont prévus pour les associations, les coopératives et les entreprises qui gèrent plusieurs groupes et beaucoup de membres.",
                 },
                 {
                     q: "Tontiz garde-t-il mon argent ?",
@@ -206,6 +285,7 @@ export const landing: Record<"fr" | "en", Content> = {
     },
     en: {
         nav: {
+            demo: "Try it",
             features: "Features",
             how: "How it works",
             pricing: "Pricing",
@@ -214,13 +294,35 @@ export const landing: Record<"fr" | "en", Content> = {
             login: "Log in",
         },
         hero: {
-            badge: "For tontines and savings groups",
+            badge: "For tontines, associations and savings groups",
             title: "Run your tontine without notebooks or disputes.",
             subtitle:
-                "Tontiz tracks contributions, shows who has paid and who is late, and helps you send reminders in one click. No more forgotten payments or lack of trust.",
-            cta: "Create my tontine for free",
-            secondary: "See how it works",
-            note: "Free to start · Works on your phone",
+                "See your pot and your schedule in 30 seconds, no account needed. Then track who paid and send reminders in one click.",
+            cta: "See my schedule",
+            secondary: "How it works",
+            note: "No sign-up to try · Works on your phone",
+        },
+        demo: {
+            title: "Try it with your tontine",
+            subtitle: "Fill in 4 fields. No account needed.",
+            name: "Tontine name (optional)",
+            amount: "Contribution per member (FCFA)",
+            members: "Number of members",
+            frequency: "Frequency",
+            weekly: "Every week",
+            biweekly: "Every 2 weeks",
+            monthly: "Every month",
+            startDate: "Start date",
+            submit: "See my schedule",
+            error: "Enter an amount, a number of members (2 to 50) and a date.",
+            pot: "Pot at each round: {amount} FCFA",
+            scheduleTitle: "Your schedule",
+            round: "Round {n}",
+            member: "Member {n}",
+            cycle: "{n} rounds · expected end on {date}",
+            more: "+ {n} more rounds",
+            cta: "Save this tontine for free",
+            ctaNote: "You create your account next: your details are already filled in.",
         },
         problem: {
             title: "Why Tontiz?",
@@ -271,12 +373,12 @@ export const landing: Record<"fr" | "en", Content> = {
             title: "How it works",
             items: [
                 {
-                    title: "Create your tontine",
-                    text: "Give it a name, the contribution amount, the frequency and the start date.",
+                    title: "Simulate your tontine",
+                    text: "Amount, number of members, frequency: your schedule appears right away.",
                 },
                 {
-                    title: "Add your members",
-                    text: "Enter their name and number, then generate the rounds in one click.",
+                    title: "Save it",
+                    text: "Create your free account. Your details are already filled in. Then add your members.",
                 },
                 {
                     title: "Track and remind",
@@ -285,8 +387,9 @@ export const landing: Record<"fr" | "en", Content> = {
             ],
         },
         pricing: {
-            title: "Simple pricing",
-            subtitle: "Start for free. Pro plan prices are indicative.",
+            title: "Pricing that fits your group size",
+            subtitle:
+                "Start for free, move up a tier as your group grows. Prices and limits are indicative.",
             plans: [
                 {
                     name: "Free",
@@ -294,7 +397,7 @@ export const landing: Record<"fr" | "en", Content> = {
                     tag: "Available",
                     items: [
                         "1 tontine",
-                        "Up to 10 members",
+                        "Up to 5 members",
                         "Contribution tracking",
                         "One-click WhatsApp reminders",
                     ],
@@ -302,14 +405,39 @@ export const landing: Record<"fr" | "en", Content> = {
                 },
                 {
                     name: "Pro",
-                    price: "From 2,000 FCFA / month",
+                    price: "2,000 FCFA / month",
                     tag: "Coming soon",
                     items: [
-                        "Multiple tontines",
-                        "Unlimited members",
-                        "Automatic SMS reminders",
-                        "Mobile Money payments",
+                        "Up to 3 tontines",
+                        "Up to 30 members per tontine",
+                        "Full history",
                         "PDF export",
+                    ],
+                    cta: "Notify me",
+                },
+                {
+                    name: "Standard",
+                    price: "5,000 FCFA / month",
+                    tag: "Coming soon",
+                    items: [
+                        "Up to 10 groups",
+                        "Up to 100 members per group",
+                        "Multiple managers",
+                        "Reports per round",
+                        "Contributions via Mobile Money",
+                    ],
+                    cta: "Notify me",
+                },
+                {
+                    name: "Premium",
+                    price: "15,000 FCFA / month",
+                    tag: "Coming soon",
+                    items: [
+                        "Up to 50 groups",
+                        "Up to 300 members per group",
+                        "Everything in Standard",
+                        "Data export",
+                        "Priority support",
                     ],
                     cta: "Notify me",
                 },
@@ -324,7 +452,11 @@ export const landing: Record<"fr" | "en", Content> = {
                 },
                 {
                     q: "Is it really free?",
-                    a: "Yes, you can create one tontine for free and track your contributions. A Pro plan with more features will come later.",
+                    a: "Yes. You can try it without an account, then create a tontine for free. Pro, Standard and Premium plans will come for larger groups.",
+                },
+                {
+                    q: "Is Tontiz suitable for associations and companies?",
+                    a: "Yes. The Standard and Premium tiers are designed for associations, cooperatives and companies that manage several groups and many members.",
                 },
                 {
                     q: "Does Tontiz hold my money?",

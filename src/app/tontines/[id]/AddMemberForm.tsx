@@ -8,6 +8,8 @@ import { useLanguage } from "@/lib/i18n/LanguageProvider";
 const inputClass =
     "w-full rounded border border-gray-400 bg-white p-2 text-black placeholder:text-gray-500";
 
+const FREE_MEMBER_LIMIT = 5;
+
 export default function AddMemberForm({
     tontineId,
     nextPosition,
@@ -29,6 +31,11 @@ export default function AddMemberForm({
 
         if (!fullName.trim()) {
             setMessage(t("member.nameRequired"));
+            return;
+        }
+
+        if (nextPosition > FREE_MEMBER_LIMIT) {
+            setMessage(t("member.limit", { n: FREE_MEMBER_LIMIT }));
             return;
         }
 

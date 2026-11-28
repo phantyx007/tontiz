@@ -1,15 +1,225 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { landing } from "@/lib/i18n/landing";
 
-// À REMPLACER par tes vraies coordonnées
+// les coordonnées
 const WHATSAPP_NUMBER = "22893817476";
-const CONTACT_EMAIL = "rioxcontant06@gmail.com";
+const CONTACT_EMAIL = "rioxconstant06@gmail.com";
 
 const section = "mx-auto w-full max-w-5xl px-4 py-16";
 const card = "rounded-lg border border-white/10 bg-white/5 p-5";
+const inputClass =
+  "w-full rounded border border-gray-400 bg-white p-2 text-black placeholder:text-gray-500";
+
+function fill(text: string, vars: Record<string, string | number>) {
+  let out = text;
+  for (const [k, v] of Object.entries(vars)) {
+    out = out.split(`{${k}}`).join(String(v));
+  }
+  return out;
+}
+
+function addPeriod(start: string, frequency: string, index: number) {
+  const d = new Date(start + "T00:00:00");
+  if (frequency === "weekly") d.setDate(d.getDate() + 7 * index);
+  else if (frequency === "biweekly") d.setDate(d.getDate() + 14 * index);
+  else d.setMonth(d.getMonth() + index);
+  return d;
+}
+
+type Result = {
+  amount: number;
+  members: number;
+  frequency: string;
+  startDate: string;
+  name: string;
+};
+
+function Demo() {
+  const router = useRouter();
+  const { lang } = useLanguage();
+  const c = landing[lang].demo;
+  const locale = lang === "fr" ? "fr-FR" : "en-GB";
+
+  const [name, setName] = useState("");
+  const [amount, setAmount] = useState("");
+  const [members, setMembers] = useState("");
+  const [frequency, setFrequency] = useState("monthly");
+  const [startDate, setStartDate] = useState("");
+  const [error, setError] = useState("");
+  const [result, setResult] = useState<Result | null>(null);
+
+  function handleSubmit() {
+    const a = parseInt(amount, 10);
+    const m = parseInt(members, 10);
+
+    if (!a || a <= 0 || !m || m < 2 || m > 50 || !startDate) {
+      setError(c.error);
+      setResult(null);
+      return;
+    }
+
+    setError("");
+    setResult({
+      amount: a,
+      members: m,
+      frequency,
+      startDate,
+      name: name.trim(),
+    });
+  }
+
+  function handleSave() {
+    if (!result) return;
+    try {
+      localStorage.setItem(
+        "tontiz-draft",
+        JSON.stringify({
+          name: result.name,
+          amount: result.amount,
+          frequency: result.frequency,
+          startDate: result.startDate,
+        })
+      );
+    } catch {
+      // stockage indisponible : on continue quand même
+    }
+    router.push("/login");
+  }
+
+  const shown = result ? Math.min(result.members, 6) : 0;
+
+  return (
+    <div className="mx-auto max-w-xl rounded-lg border border-green-500/40 bg-white/5 p-5 text-left">
+      <h2 className="text-2xl font-bold">{c.title}</h2>
+      <p className="mb-4 mt-1 text-sm opacity-70">{c.subtitle}</p>
+
+      <div className="space-y-3">
+        <input
+          className={inputClass}
+          placeholder={c.name}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+        />
+
+        <div className="grid grid-cols-2 gap-3">
+          <input
+            className={inputClass}
+            type="number"
+            min="1"
+            placeholder={c.amount}
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+          <input
+            className={inputClass}
+            type="number"
+            min="2"
+            max="50"
+            placeholder={c.members}
+            value={members}
+            onChange={(e) => setMembers(e.target.value)}
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <select
+            className={inputClass}
+            value={frequency}
+            onChange={(e) => setFrequency(e.target.value)}
+          >
+            <option value="weekly">{c.weekly}</option>
+            <option value="biweekly">{c.biweekly}</option>
+            <option value="monthly">{c.monthly}</option>
+          </select>
+          <input
+            className={inputClass}
+            type="date"
+            aria-label={c.startDate}
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+          />
+        </div>
+
+        <button
+          onClick={handleSubmit}
+          className="w-full rounded bg-green-600 p-3 font-semibold text-white"
+        >
+          {c.submit}
+        </button>
+
+        {error && <p className="text-sm text-red-400">{error}</p>}
+      </div>
+
+      {result && (
+        <div className="mt-6 space-y-4 border-t border-white/10 pt-5">
+          <p className="text-xl font-bold text-green-400">
+            {fill(c.pot, {
+              amount: (result.amount * result.members).toLocaleString("fr-FR"),
+            })}
+          </p>
+
+          <div>
+            <p className="mb-2 font-semibold">{c.scheduleTitle}</p>
+            <div className="space-y-2">
+              {Array.from({ length: shown }).map((_, i) => (
+                <div
+                  key={i}
+                  className="flex items-center justify-between rounded border border-white/10 px-3 py-2 text-sm"
+                >
+                  <span>
+                    {fill(c.round, { n: i + 1 })} ·{" "}
+                    <span className="opacity-70">
+                      {fill(c.member, { n: i + 1 })}
+                    </span>
+                  </span>
+                  <span className="opacity-70">
+                    {addPeriod(
+                      result.startDate,
+                      result.frequency,
+                      i
+                    ).toLocaleDateString(locale)}
+                  </span>
+                </div>
+              ))}
+              {result.members > shown && (
+                <p className="text-sm opacity-60">
+                  {fill(c.more, { n: result.members - shown })}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <p className="text-sm opacity-80">
+            {fill(c.cycle, {
+              n: result.members,
+              date: addPeriod(
+                result.startDate,
+                result.frequency,
+                result.members - 1
+              ).toLocaleDateString(locale),
+            })}
+          </p>
+
+          <button
+            onClick={handleSave}
+            className="w-full rounded bg-green-600 p-3 font-semibold text-white"
+          >
+            {c.cta}
+          </button>
+          <p className="text-center text-xs opacity-60">{c.ctaNote}</p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function Home() {
   const { lang } = useLanguage();
@@ -25,11 +235,11 @@ export default function Home() {
           </a>
 
           <nav className="hidden items-center gap-5 text-sm md:flex">
+            <a href="#demo" className="hover:underline">
+              {c.nav.demo}
+            </a>
             <a href="#features" className="hover:underline">
               {c.nav.features}
-            </a>
-            <a href="#how" className="hover:underline">
-              {c.nav.how}
             </a>
             <a href="#pricing" className="hover:underline">
               {c.nav.pricing}
@@ -52,7 +262,7 @@ export default function Home() {
       </header>
 
       {/* Accroche */}
-      <section id="top" className="mx-auto max-w-3xl px-4 py-20 text-center">
+      <section id="top" className="mx-auto max-w-3xl px-4 pb-8 pt-20 text-center">
         <span className="inline-block rounded-full border border-green-600 px-3 py-1 text-xs text-green-400">
           {c.hero.badge}
         </span>
@@ -61,21 +271,20 @@ export default function Home() {
         </h1>
         <p className="mt-5 text-lg opacity-80">{c.hero.subtitle}</p>
 
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link
-            href="/login"
-            className="rounded bg-green-600 px-6 py-3 font-semibold text-white"
+        <div className="mt-8">
+          <a
+            href="#demo"
+            className="inline-block rounded bg-green-600 px-6 py-3 font-semibold text-white"
           >
             {c.hero.cta}
-          </Link>
-          <a
-            href="#how"
-            className="rounded border border-white/30 px-6 py-3 font-semibold"
-          >
-            {c.hero.secondary}
           </a>
         </div>
         <p className="mt-4 text-sm opacity-60">{c.hero.note}</p>
+      </section>
+
+      {/* Simulateur : le moment magique, avant l'inscription */}
+      <section id="demo" className="mx-auto w-full max-w-5xl px-4 pb-16">
+        <Demo />
       </section>
 
       {/* Problème / Solution */}
@@ -135,36 +344,37 @@ export default function Home() {
       {/* Tarifs */}
       <section id="pricing" className={section}>
         <h2 className="text-center text-3xl font-bold">{c.pricing.title}</h2>
-        <p className="mb-8 mt-2 text-center opacity-70">
+        <p className="mx-auto mb-8 mt-2 max-w-2xl text-center opacity-70">
           {c.pricing.subtitle}
         </p>
-        <div className="mx-auto grid max-w-3xl gap-4 md:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {c.pricing.plans.map((plan, i) => (
             <div
               key={plan.name}
-              className={`${card} ${i === 0 ? "border-green-500/60" : ""}`}
+              className={`${card} flex flex-col ${i === 0 ? "border-green-500/60" : ""
+                }`}
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <h3 className="text-xl font-semibold">{plan.name}</h3>
                 <span className="rounded-full border border-white/30 px-2 py-0.5 text-xs">
                   {plan.tag}
                 </span>
               </div>
-              <p className="mt-2 text-lg font-bold text-green-400">
+              <p className="mt-3 text-lg font-bold text-green-400">
                 {plan.price}
               </p>
-              <ul className="mt-4 space-y-2 text-sm">
+              <ul className="mt-4 flex-1 space-y-2 text-sm">
                 {plan.items.map((it) => (
                   <li key={it}>✓ {it}</li>
                 ))}
               </ul>
               {i === 0 ? (
-                <Link
-                  href="/login"
+                <a
+                  href="#demo"
                   className="mt-5 block rounded bg-green-600 py-2 text-center font-semibold text-white"
                 >
                   {plan.cta}
-                </Link>
+                </a>
               ) : (
                 <a
                   href="#contact"

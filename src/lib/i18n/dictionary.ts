@@ -53,6 +53,8 @@ export const dictionary = {
         "member.phonePh": "Téléphone (ex : +228 90 00 00 00)",
         "member.addBtn": "Ajouter",
         "member.adding": "Ajout...",
+        "member.limit":
+            "Le plan gratuit est limité à {n} membres. Les offres Pro arrivent bientôt : contactez-nous pour être prévenu.",
 
         "rounds.title": "Calendrier des tours",
         "rounds.round": "Tour {n} : {name}",
@@ -131,6 +133,8 @@ export const dictionary = {
         "member.phonePh": "Phone (e.g. +228 90 00 00 00)",
         "member.addBtn": "Add",
         "member.adding": "Adding...",
+        "member.limit":
+            "The free plan is limited to {n} members. Pro plans are coming soon: contact us to be notified.",
 
         "rounds.title": "Round schedule",
         "rounds.round": "Round {n}: {name}",

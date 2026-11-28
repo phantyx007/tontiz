@@ -39,7 +39,14 @@ export default function LoginPage() {
                 return;
             }
 
-            router.push("/dashboard");
+            let hasDraft = false;
+            try {
+                hasDraft = !!localStorage.getItem("tontiz-draft");
+            } catch {
+                // ignoré
+            }
+
+            router.push(hasDraft ? "/tontines/new" : "/dashboard");
             router.refresh();
         } catch {
             setMessage(t("error.server"));
