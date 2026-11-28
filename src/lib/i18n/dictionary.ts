@@ -56,12 +56,24 @@ export const dictionary = {
 
         "rounds.title": "Calendrier des tours",
         "rounds.round": "Tour {n} : {name}",
-        "rounds.due": "Date limite : {date}",
+        "rounds.due": "Date limite : ",
         "rounds.generate": "Générer les tours",
         "rounds.generating": "Génération...",
         "rounds.min2": "Ajoute au moins 2 membres avant de générer les tours.",
         "rounds.confirm":
             "Générer {n} tours ? Les membres ne pourront plus changer d'ordre facilement ensuite.",
+
+        "round.status.open": "En cours",
+        "round.status.upcoming": "À venir",
+        "round.status.closed": "Clôturé",
+
+        "pay.collected": "Collecté : {paid} / {total} FCFA",
+        "pay.paid": "Payé",
+        "pay.pending": "En attente",
+        "pay.late": "En retard",
+        "pay.markPaid": "Marquer payé",
+        "pay.undo": "Annuler",
+        "pay.noContrib": "Aucune cotisation pour ce tour.",
     },
     en: {
         "home.subtitle": "Manage your tontines simply and transparently.",
@@ -118,12 +130,24 @@ export const dictionary = {
 
         "rounds.title": "Round schedule",
         "rounds.round": "Round {n}: {name}",
-        "rounds.due": "Due date: {date}",
+        "rounds.due": "Due date: ",
         "rounds.generate": "Generate rounds",
         "rounds.generating": "Generating...",
         "rounds.min2": "Add at least 2 members before generating rounds.",
         "rounds.confirm":
             "Generate {n} rounds? Members' order will be harder to change afterwards.",
+
+        "round.status.open": "In progress",
+        "round.status.upcoming": "Upcoming",
+        "round.status.closed": "Closed",
+
+        "pay.collected": "Collected: {paid} / {total} FCFA",
+        "pay.paid": "Paid",
+        "pay.pending": "Pending",
+        "pay.late": "Late",
+        "pay.markPaid": "Mark as paid",
+        "pay.undo": "Undo",
+        "pay.noContrib": "No contributions for this round.",
     },
 } as const;
 

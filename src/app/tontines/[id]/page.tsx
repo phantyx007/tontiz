@@ -3,12 +3,13 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { T, D } from "@/lib/i18n/LanguageProvider";
+import { T } from "@/lib/i18n/LanguageProvider";
 import type { TranslationKey } from "@/lib/i18n/dictionary";
 import AddMemberForm from "./AddMemberForm";
 import DeleteMemberButton from "./DeleteMemberButton";
 import EditMemberButton from "./EditMemberButton";
 import GenerateRoundsButton from "./GenerateRoundsButton";
+import RoundCard from "./RoundCard";
 
 async function TontineContent({ params }: { params: Promise<{ id: string }> }) {
     await connection();
@@ -37,6 +38,16 @@ async function TontineContent({ params }: { params: Promise<{ id: string }> }) {
         .select("id, round_number, due_date, status, beneficiary_id")
         .eq("tontine_id", id)
         .order("round_number", { ascending: true });
+
+    const roundIds = (rounds ?? []).map((r) => r.id);
+
+    const { data: contributions } =
+        roundIds.length > 0
+            ? await supabase
+                .from("contributions")
+                .select("id, round_id, member_id, amount, status")
+                .in("round_id", roundIds)
+            : { data: [] };
 
     const total = (members?.length ?? 0) * tontine.contribution_amount;
 
@@ -110,22 +121,26 @@ async function TontineContent({ params }: { params: Promise<{ id: string }> }) {
                     </h2>
                     {rounds.map((r) => {
                         const beneficiary = members?.find((m) => m.id === r.beneficiary_id);
+
+                        const roundContributions = (contributions ?? [])
+                            .filter((c) => c.round_id === r.id)
+                            .map((c) => ({
+                                id: c.id,
+                                memberName:
+                                    members?.find((m) => m.id === c.member_id)?.full_name ?? "?",
+                                amount: c.amount,
+                                status: c.status,
+                            }));
+
                         return (
-                            <div key={r.id} className="rounded border p-3">
-                                <p className="font-semibold">
-                                    <T
-                                        k="rounds.round"
-                                        vars={{
-                                            n: r.round_number,
-                                            name: beneficiary?.full_name ?? "?",
-                                        }}
-                                    />
-                                </p>
-                                <p className="text-sm opacity-70">
-                                    <T k="rounds.due" vars={{ date: "" }} />
-                                    <D value={r.due_date} />
-                                </p>
-                            </div>
+                            <RoundCard
+                                key={r.id}
+                                roundNumber={r.round_number}
+                                beneficiaryName={beneficiary?.full_name ?? "?"}
+                                dueDate={r.due_date}
+                                roundStatus={r.status}
+                                contributions={roundContributions}
+                            />
                         );
                     })}
                 </div>
