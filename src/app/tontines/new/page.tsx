@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 const inputClass =
     "w-full rounded border border-gray-400 bg-white p-2 text-black placeholder:text-gray-500";
@@ -11,6 +12,7 @@ const inputClass =
 export default function NewTontinePage() {
     const router = useRouter();
     const supabase = createClient();
+    const { t } = useLanguage();
 
     const [name, setName] = useState("");
     const [amount, setAmount] = useState("");
@@ -23,7 +25,7 @@ export default function NewTontinePage() {
         setMessage("");
 
         if (!name || !amount || !startDate) {
-            setMessage("Remplis tous les champs.");
+            setMessage(t("new.fillAll"));
             return;
         }
 
@@ -51,7 +53,7 @@ export default function NewTontinePage() {
                 .single();
 
             if (error || !tontine) {
-                setMessage(error?.message ?? "Erreur lors de la création.");
+                setMessage(error?.message ?? t("new.createError"));
                 return;
             }
 
@@ -71,7 +73,7 @@ export default function NewTontinePage() {
             router.push("/dashboard");
             router.refresh();
         } catch {
-            setMessage("Impossible de joindre le serveur. Vérifie ta connexion.");
+            setMessage(t("error.server"));
         } finally {
             setLoading(false);
         }
@@ -80,11 +82,11 @@ export default function NewTontinePage() {
     return (
         <main className="flex min-h-screen items-center justify-center p-4">
             <div className="w-full max-w-sm space-y-4">
-                <h1 className="text-2xl font-bold">Nouvelle tontine</h1>
+                <h1 className="text-2xl font-bold">{t("new.title")}</h1>
 
                 <input
                     className={inputClass}
-                    placeholder="Nom (ex : Tontine des amis)"
+                    placeholder={t("new.name")}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                 />
@@ -93,7 +95,7 @@ export default function NewTontinePage() {
                     className={inputClass}
                     type="number"
                     min="1"
-                    placeholder="Montant de la cotisation (FCFA)"
+                    placeholder={t("new.amount")}
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                 />
@@ -103,13 +105,13 @@ export default function NewTontinePage() {
                     value={frequency}
                     onChange={(e) => setFrequency(e.target.value)}
                 >
-                    <option value="weekly">Chaque semaine</option>
-                    <option value="biweekly">Toutes les 2 semaines</option>
-                    <option value="monthly">Chaque mois</option>
+                    <option value="weekly">{t("freq.weekly")}</option>
+                    <option value="biweekly">{t("freq.biweekly")}</option>
+                    <option value="monthly">{t("freq.monthly")}</option>
                 </select>
 
                 <div>
-                    <label className="mb-1 block text-sm">Date de début</label>
+                    <label className="mb-1 block text-sm">{t("new.startDate")}</label>
                     <input
                         className={inputClass}
                         type="date"
@@ -123,13 +125,13 @@ export default function NewTontinePage() {
                     disabled={loading}
                     className="w-full rounded bg-green-600 p-2 font-semibold text-white disabled:opacity-50"
                 >
-                    {loading ? "Création..." : "Créer la tontine"}
+                    {loading ? t("new.creating") : t("new.submit")}
                 </button>
 
                 {message && <p className="text-sm text-red-500">{message}</p>}
 
                 <Link href="/dashboard" className="block text-sm underline">
-                    Retour
+                    {t("common.back")}
                 </Link>
             </div>
         </main>

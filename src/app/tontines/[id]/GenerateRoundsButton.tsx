@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 type Member = { id: string; payout_position: number };
 
@@ -29,20 +30,16 @@ export default function GenerateRoundsButton({
 }) {
     const router = useRouter();
     const supabase = createClient();
+    const { t } = useLanguage();
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
 
     async function handleGenerate() {
         if (members.length < 2) {
-            setMessage("Ajoute au moins 2 membres avant de générer les tours.");
+            setMessage(t("rounds.min2"));
             return;
         }
-        if (
-            !window.confirm(
-                `Générer ${members.length} tours ? Les membres ne pourront plus changer d'ordre facilement ensuite.`
-            )
-        )
-            return;
+        if (!window.confirm(t("rounds.confirm", { n: members.length }))) return;
 
         setLoading(true);
         setMessage("");
@@ -66,11 +63,10 @@ export default function GenerateRoundsButton({
                 .select("id");
 
             if (error || !rounds) {
-                setMessage(error?.message ?? "Erreur lors de la génération.");
+                setMessage(error?.message ?? t("error.server"));
                 return;
             }
 
-            // Une cotisation "en attente" par membre et par tour
             const contributions = rounds.flatMap((r) =>
                 sorted.map((m) => ({
                     round_id: r.id,
@@ -91,7 +87,7 @@ export default function GenerateRoundsButton({
 
             router.refresh();
         } catch {
-            setMessage("Impossible de joindre le serveur.");
+            setMessage(t("error.server"));
         } finally {
             setLoading(false);
         }
@@ -104,7 +100,7 @@ export default function GenerateRoundsButton({
                 disabled={loading}
                 className="w-full rounded bg-green-600 p-3 font-semibold text-white disabled:opacity-50"
             >
-                {loading ? "Génération..." : "Générer les tours"}
+                {loading ? t("rounds.generating") : t("rounds.generate")}
             </button>
             {message && <p className="text-sm text-red-500">{message}</p>}
         </div>

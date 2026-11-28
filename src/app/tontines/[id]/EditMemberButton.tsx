@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 const inputClass =
     "w-full rounded border border-gray-400 bg-white p-2 text-black placeholder:text-gray-500";
@@ -18,6 +19,7 @@ export default function EditMemberButton({
 }) {
     const router = useRouter();
     const supabase = createClient();
+    const { t } = useLanguage();
 
     const [editing, setEditing] = useState(false);
     const [name, setName] = useState(currentName);
@@ -27,7 +29,7 @@ export default function EditMemberButton({
 
     async function handleSave() {
         if (!name.trim()) {
-            setMessage("Le nom est obligatoire.");
+            setMessage(t("member.nameRequired"));
             return;
         }
 
@@ -48,7 +50,7 @@ export default function EditMemberButton({
             setEditing(false);
             router.refresh();
         } catch {
-            setMessage("Impossible de joindre le serveur.");
+            setMessage(t("error.server"));
         } finally {
             setLoading(false);
         }
@@ -56,11 +58,8 @@ export default function EditMemberButton({
 
     if (!editing) {
         return (
-            <button
-                onClick={() => setEditing(true)}
-                className="text-sm underline"
-            >
-                Modifier
+            <button onClick={() => setEditing(true)} className="text-sm underline">
+                {t("member.edit")}
             </button>
         );
     }
@@ -71,7 +70,7 @@ export default function EditMemberButton({
                 className={inputClass}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Nom complet"
+                placeholder={t("member.namePh")}
                 autoComplete="off"
                 autoCorrect="off"
                 autoCapitalize="words"
@@ -82,7 +81,7 @@ export default function EditMemberButton({
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="Téléphone"
+                placeholder={t("member.phonePh")}
             />
             <div className="flex gap-3">
                 <button
@@ -90,7 +89,7 @@ export default function EditMemberButton({
                     disabled={loading}
                     className="rounded bg-green-600 px-3 py-1 text-sm font-semibold text-white disabled:opacity-50"
                 >
-                    {loading ? "..." : "Enregistrer"}
+                    {loading ? "..." : t("member.save")}
                 </button>
                 <button
                     onClick={() => {
@@ -101,7 +100,7 @@ export default function EditMemberButton({
                     }}
                     className="text-sm underline"
                 >
-                    Annuler
+                    {t("member.cancel")}
                 </button>
             </div>
             {message && <p className="text-sm text-red-500">{message}</p>}

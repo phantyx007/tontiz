@@ -16,6 +16,52 @@ export const dictionary = {
         "login.toSignup": "Pas de compte ? Créer un compte",
         "signup.toLogin": "Déjà un compte ? Se connecter",
         "error.server": "Impossible de joindre le serveur. Vérifie ta connexion.",
+
+        "common.back": "← Retour",
+        "common.loading": "Chargement...",
+
+        "freq.weekly": "Chaque semaine",
+        "freq.biweekly": "Toutes les 2 semaines",
+        "freq.monthly": "Chaque mois",
+
+        "dashboard.welcome": "Bienvenue {name} 👋",
+        "dashboard.new": "+ Nouvelle tontine",
+        "dashboard.mine": "Mes tontines",
+        "dashboard.empty": "Tu n'as pas encore de tontine. Crée la première !",
+
+        "new.title": "Nouvelle tontine",
+        "new.name": "Nom (ex : Tontine des amis)",
+        "new.amount": "Montant de la cotisation (FCFA)",
+        "new.startDate": "Date de début",
+        "new.fillAll": "Remplis tous les champs.",
+        "new.submit": "Créer la tontine",
+        "new.creating": "Création...",
+        "new.createError": "Erreur lors de la création.",
+
+        "detail.perRound": "Cagnotte par tour : {amount} FCFA",
+
+        "members.title": "Membres ({n})",
+        "member.admin": "(admin)",
+        "member.edit": "Modifier",
+        "member.delete": "Supprimer",
+        "member.confirmDelete": "Supprimer ce membre ?",
+        "member.save": "Enregistrer",
+        "member.cancel": "Annuler",
+        "member.nameRequired": "Le nom est obligatoire.",
+        "member.addTitle": "Ajouter un membre",
+        "member.namePh": "Nom complet",
+        "member.phonePh": "Téléphone (ex : +228 90 00 00 00)",
+        "member.addBtn": "Ajouter",
+        "member.adding": "Ajout...",
+
+        "rounds.title": "Calendrier des tours",
+        "rounds.round": "Tour {n} : {name}",
+        "rounds.due": "Date limite : {date}",
+        "rounds.generate": "Générer les tours",
+        "rounds.generating": "Génération...",
+        "rounds.min2": "Ajoute au moins 2 membres avant de générer les tours.",
+        "rounds.confirm":
+            "Générer {n} tours ? Les membres ne pourront plus changer d'ordre facilement ensuite.",
     },
     en: {
         "home.subtitle": "Manage your tontines simply and transparently.",
@@ -32,6 +78,52 @@ export const dictionary = {
         "login.toSignup": "No account? Create one",
         "signup.toLogin": "Already have an account? Log in",
         "error.server": "Cannot reach the server. Check your connection.",
+
+        "common.back": "← Back",
+        "common.loading": "Loading...",
+
+        "freq.weekly": "Every week",
+        "freq.biweekly": "Every 2 weeks",
+        "freq.monthly": "Every month",
+
+        "dashboard.welcome": "Welcome {name} 👋",
+        "dashboard.new": "+ New tontine",
+        "dashboard.mine": "My tontines",
+        "dashboard.empty": "You don't have a tontine yet. Create your first one!",
+
+        "new.title": "New tontine",
+        "new.name": "Name (e.g. Friends' tontine)",
+        "new.amount": "Contribution amount (FCFA)",
+        "new.startDate": "Start date",
+        "new.fillAll": "Fill in all fields.",
+        "new.submit": "Create tontine",
+        "new.creating": "Creating...",
+        "new.createError": "Error while creating.",
+
+        "detail.perRound": "Pot per round: {amount} FCFA",
+
+        "members.title": "Members ({n})",
+        "member.admin": "(admin)",
+        "member.edit": "Edit",
+        "member.delete": "Delete",
+        "member.confirmDelete": "Delete this member?",
+        "member.save": "Save",
+        "member.cancel": "Cancel",
+        "member.nameRequired": "Name is required.",
+        "member.addTitle": "Add a member",
+        "member.namePh": "Full name",
+        "member.phonePh": "Phone (e.g. +228 90 00 00 00)",
+        "member.addBtn": "Add",
+        "member.adding": "Adding...",
+
+        "rounds.title": "Round schedule",
+        "rounds.round": "Round {n}: {name}",
+        "rounds.due": "Due date: {date}",
+        "rounds.generate": "Generate rounds",
+        "rounds.generating": "Generating...",
+        "rounds.min2": "Add at least 2 members before generating rounds.",
+        "rounds.confirm":
+            "Generate {n} rounds? Members' order will be harder to change afterwards.",
     },
 } as const;
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 const inputClass =
     "w-full rounded border border-gray-400 bg-white p-2 text-black placeholder:text-gray-500";
@@ -16,6 +17,7 @@ export default function AddMemberForm({
 }) {
     const router = useRouter();
     const supabase = createClient();
+    const { t } = useLanguage();
 
     const [fullName, setFullName] = useState("");
     const [phone, setPhone] = useState("");
@@ -26,7 +28,7 @@ export default function AddMemberForm({
         setMessage("");
 
         if (!fullName.trim()) {
-            setMessage("Le nom est obligatoire.");
+            setMessage(t("member.nameRequired"));
             return;
         }
 
@@ -50,7 +52,7 @@ export default function AddMemberForm({
             setPhone("");
             router.refresh();
         } catch {
-            setMessage("Impossible de joindre le serveur.");
+            setMessage(t("error.server"));
         } finally {
             setLoading(false);
         }
@@ -58,11 +60,11 @@ export default function AddMemberForm({
 
     return (
         <div className="space-y-3 rounded border p-3">
-            <h2 className="font-semibold">Ajouter un membre</h2>
+            <h2 className="font-semibold">{t("member.addTitle")}</h2>
 
             <input
                 className={inputClass}
-                placeholder="Nom complet"
+                placeholder={t("member.namePh")}
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 autoComplete="off"
@@ -74,7 +76,7 @@ export default function AddMemberForm({
             <input
                 className={inputClass}
                 type="tel"
-                placeholder="Téléphone (ex : +228 90 00 00 00)"
+                placeholder={t("member.phonePh")}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
             />
@@ -84,7 +86,7 @@ export default function AddMemberForm({
                 disabled={loading}
                 className="w-full rounded bg-green-600 p-2 font-semibold text-white disabled:opacity-50"
             >
-                {loading ? "Ajout..." : "Ajouter"}
+                {loading ? t("member.adding") : t("member.addBtn")}
             </button>
 
             {message && <p className="text-sm text-red-500">{message}</p>}

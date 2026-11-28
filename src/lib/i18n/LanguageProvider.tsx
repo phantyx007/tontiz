@@ -3,16 +3,28 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { dictionary, type Lang, type TranslationKey } from "./dictionary";
 
+type Vars = Record<string, string | number>;
+
 type LanguageContextType = {
     lang: Lang;
     setLang: (lang: Lang) => void;
-    t: (key: TranslationKey) => string;
+    t: (key: TranslationKey, vars?: Vars) => string;
 };
+
+function translate(lang: Lang, key: TranslationKey, vars?: Vars): string {
+    let text: string = dictionary[lang][key];
+    if (vars) {
+        for (const [name, value] of Object.entries(vars)) {
+            text = text.split(`{${name}}`).join(String(value));
+        }
+    }
+    return text;
+}
 
 const LanguageContext = createContext<LanguageContextType>({
     lang: "fr",
     setLang: () => { },
-    t: (key) => dictionary.fr[key],
+    t: (key, vars) => translate("fr", key, vars),
 });
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
@@ -36,8 +48,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         }
     }
 
-    function t(key: TranslationKey) {
-        return dictionary[lang][key];
+    function t(key: TranslationKey, vars?: Vars) {
+        return translate(lang, key, vars);
     }
 
     return (
@@ -51,8 +63,24 @@ export function useLanguage() {
     return useContext(LanguageContext);
 }
 
-// Petit composant pour traduire du texte dans les pages serveur
-export function T({ k }: { k: TranslationKey }) {
+// Texte traduit, utilisable dans les pages serveur
+export function T({ k, vars }: { k: TranslationKey; vars?: Vars }) {
     const { t } = useLanguage();
-    return <>{t(k)}</>;
+    return <>{t(k, vars)}</>;
+}
+
+// Date formatée selon la langue choisie (calculée dans le navigateur)
+export function D({ value }: { value: string }) {
+    const { lang } = useLanguage();
+    const [text, setText] = useState("");
+
+    useEffect(() => {
+        setText(
+            new Date(value + "T00:00:00").toLocaleDateString(
+                lang === "fr" ? "fr-FR" : "en-GB"
+            )
+        );
+    }, [value, lang]);
+
+    return <>{text}</>;
 }
