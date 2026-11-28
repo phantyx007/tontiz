@@ -74,6 +74,10 @@ export const dictionary = {
         "pay.markPaid": "Marquer payé",
         "pay.undo": "Annuler",
         "pay.noContrib": "Aucune cotisation pour ce tour.",
+
+        "pay.remind": "Relancer sur WhatsApp",
+        "remind.message":
+            "Bonjour {name}, petit rappel : ta cotisation de {amount} FCFA pour la tontine « {tontine} » (tour {round}) est attendue pour le {date}. Merci de régler dès que possible. Message envoyé via Tontiz.",
     },
     en: {
         "home.subtitle": "Manage your tontines simply and transparently.",
@@ -148,6 +152,10 @@ export const dictionary = {
         "pay.markPaid": "Mark as paid",
         "pay.undo": "Undo",
         "pay.noContrib": "No contributions for this round.",
+
+        "pay.remind": "Remind on WhatsApp",
+        "remind.message":
+            "Hello {name}, a quick reminder: your contribution of {amount} FCFA for the tontine \"{tontine}\" (round {round}) is due on {date}. Please pay as soon as possible. Sent via Tontiz.",
     },
 } as const;
 

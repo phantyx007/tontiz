@@ -124,17 +124,21 @@ async function TontineContent({ params }: { params: Promise<{ id: string }> }) {
 
                         const roundContributions = (contributions ?? [])
                             .filter((c) => c.round_id === r.id)
-                            .map((c) => ({
-                                id: c.id,
-                                memberName:
-                                    members?.find((m) => m.id === c.member_id)?.full_name ?? "?",
-                                amount: c.amount,
-                                status: c.status,
-                            }));
+                            .map((c) => {
+                                const member = members?.find((m) => m.id === c.member_id);
+                                return {
+                                    id: c.id,
+                                    memberName: member?.full_name ?? "?",
+                                    phone: member?.phone ?? null,
+                                    amount: c.amount,
+                                    status: c.status,
+                                };
+                            });
 
                         return (
                             <RoundCard
                                 key={r.id}
+                                tontineName={tontine.name}
                                 roundNumber={r.round_number}
                                 beneficiaryName={beneficiary?.full_name ?? "?"}
                                 dueDate={r.due_date}
