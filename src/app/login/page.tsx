@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 const inputClass =
     "w-full rounded border border-gray-400 bg-white p-2 text-black placeholder:text-gray-500";
@@ -10,6 +11,7 @@ const inputClass =
 export default function LoginPage() {
     const router = useRouter();
     const supabase = createClient();
+    const { t } = useLanguage();
 
     const [mode, setMode] = useState<"login" | "signup">("login");
     const [fullName, setFullName] = useState("");
@@ -40,7 +42,7 @@ export default function LoginPage() {
             router.push("/dashboard");
             router.refresh();
         } catch {
-            setMessage("Impossible de joindre le serveur. Vérifie ta connexion.");
+            setMessage(t("error.server"));
         } finally {
             setLoading(false);
         }
@@ -50,22 +52,26 @@ export default function LoginPage() {
         <main className="flex min-h-screen items-center justify-center p-4">
             <div className="w-full max-w-sm space-y-4">
                 <h1 className="text-2xl font-bold">
-                    {mode === "login" ? "Connexion à Tontiz" : "Créer un compte Tontiz"}
+                    {mode === "login" ? t("login.title") : t("signup.title")}
                 </h1>
 
                 {mode === "signup" && (
                     <input
                         className={inputClass}
-                        placeholder="Nom complet"
+                        placeholder={t("login.fullName")}
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
+                        autoComplete="off"
+                        autoCorrect="off"
+                        autoCapitalize="words"
+                        spellCheck={false}
                     />
                 )}
 
                 <input
                     className={inputClass}
                     type="email"
-                    placeholder="Email"
+                    placeholder={t("login.email")}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                 />
@@ -73,7 +79,7 @@ export default function LoginPage() {
                 <input
                     className={inputClass}
                     type="password"
-                    placeholder="Mot de passe (6 caractères minimum)"
+                    placeholder={t("login.password")}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                 />
@@ -84,10 +90,10 @@ export default function LoginPage() {
                     className="w-full rounded bg-green-600 p-2 font-semibold text-white disabled:opacity-50"
                 >
                     {loading
-                        ? "Patiente..."
+                        ? t("login.wait")
                         : mode === "login"
-                            ? "Se connecter"
-                            : "S'inscrire"}
+                            ? t("login.submit")
+                            : t("signup.submit")}
                 </button>
 
                 {message && <p className="text-sm text-red-500">{message}</p>}
@@ -96,9 +102,7 @@ export default function LoginPage() {
                     onClick={() => setMode(mode === "login" ? "signup" : "login")}
                     className="text-sm underline"
                 >
-                    {mode === "login"
-                        ? "Pas de compte ? Créer un compte"
-                        : "Déjà un compte ? Se connecter"}
+                    {mode === "login" ? t("login.toSignup") : t("signup.toLogin")}
                 </button>
             </div>
         </main>

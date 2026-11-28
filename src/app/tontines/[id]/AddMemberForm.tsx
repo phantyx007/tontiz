@@ -65,6 +65,10 @@ export default function AddMemberForm({
                 placeholder="Nom complet"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="words"
+                spellCheck={false}
             />
 
             <input
