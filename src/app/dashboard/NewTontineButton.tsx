@@ -35,11 +35,13 @@ export default function NewTontineButton({
                     onClick={() => setOpen(false)}
                 >
                     <div
-                        className="w-full max-w-sm space-y-4 rounded-lg border border-green-500/50 bg-neutral-900 p-5"
+                        className="w-full max-w-sm space-y-4 rounded-lg border border-green-500/50 bg-neutral-900 p-5 text-white"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <h2 className="text-xl font-bold">{t("upgrade.title")}</h2>
-                        <p className="text-sm opacity-80">{t("upgrade.text")}</p>
+                        <h2 className="text-xl font-bold text-white">
+                            {t("upgrade.title")}
+                        </h2>
+                        <p className="text-sm text-gray-200">{t("upgrade.text")}</p>
 
                         <div className="flex flex-col gap-2">
                             <Link
@@ -50,13 +52,13 @@ export default function NewTontineButton({
                             </Link>
                             <Link
                                 href="/#contact"
-                                className="rounded border border-white/30 p-2 text-center font-semibold"
+                                className="rounded border border-white/40 p-2 text-center font-semibold text-white"
                             >
                                 {t("upgrade.notify")}
                             </Link>
                             <button
                                 onClick={() => setOpen(false)}
-                                className="text-sm underline"
+                                className="text-sm text-white underline"
                             >
                                 {t("upgrade.close")}
                             </button>
