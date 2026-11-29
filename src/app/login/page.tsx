@@ -10,7 +10,6 @@ const inputClass =
 
 export default function LoginPage() {
     const router = useRouter();
-    const supabase = createClient();
     const { t } = useLanguage();
 
     const [mode, setMode] = useState<"login" | "signup">("login");
@@ -25,6 +24,9 @@ export default function LoginPage() {
         setMessage("");
 
         try {
+            // Le client est créé ici, au moment du clic (pas pendant le build)
+            const supabase = createClient();
+
             const result =
                 mode === "signup"
                     ? await supabase.auth.signUp({
