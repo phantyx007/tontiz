@@ -16,6 +16,7 @@ export default function LoginPage() {
     const [fullName, setFullName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
 
@@ -85,13 +86,27 @@ export default function LoginPage() {
                     onChange={(e) => setEmail(e.target.value)}
                 />
 
-                <input
-                    className={inputClass}
-                    type="password"
-                    placeholder={t("login.password")}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                />
+                <div className="relative">
+                    <input
+                        className={`${inputClass} pr-12`}
+                        type={showPassword ? "text" : "password"}
+                        placeholder={t("login.password")}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        autoCapitalize="off"
+                        autoCorrect="off"
+                        spellCheck={false}
+                    />
+                    <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={showPassword ? t("login.hide") : t("login.show")}
+                        title={showPassword ? t("login.hide") : t("login.show")}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-xl text-gray-700"
+                    >
+                        {showPassword ? "🙈" : "👁️"}
+                    </button>
+                </div>
 
                 <button
                     onClick={handleSubmit}
