@@ -7,6 +7,7 @@ import { T } from "@/lib/i18n/LanguageProvider";
 import type { TranslationKey } from "@/lib/i18n/dictionary";
 import AddMemberForm from "./AddMemberForm";
 import DeleteMemberButton from "./DeleteMemberButton";
+import DeleteTontineButton from "./DeleteTontineButton";
 import EditMemberButton from "./EditMemberButton";
 import GenerateRoundsButton from "./GenerateRoundsButton";
 import RoundCard from "./RoundCard";
@@ -18,10 +19,11 @@ async function TontineContent({ params }: { params: Promise<{ id: string }> }) {
 
     const { data: userData } = await supabase.auth.getUser();
     if (!userData.user) redirect("/login");
+    const userId = userData.user.id;
 
     const { data: tontine } = await supabase
         .from("tontines")
-        .select("id, name, contribution_amount, frequency, start_date")
+        .select("id, name, contribution_amount, frequency, start_date, created_by")
         .eq("id", id)
         .single();
 
@@ -29,9 +31,14 @@ async function TontineContent({ params }: { params: Promise<{ id: string }> }) {
 
     const { data: members } = await supabase
         .from("members")
-        .select("id, full_name, phone, payout_position, role")
+        .select("id, user_id, full_name, phone, payout_position, role")
         .eq("tontine_id", id)
         .order("payout_position", { ascending: true });
+
+    // Propriétaire : créateur de la tontine, ou membre admin lié à ton compte
+    const isOwner =
+        tontine.created_by === userId ||
+        (members ?? []).some((m) => m.user_id === userId && m.role === "admin");
 
     const { data: rounds } = await supabase
         .from("rounds")
@@ -154,6 +161,13 @@ async function TontineContent({ params }: { params: Promise<{ id: string }> }) {
                 tontineId={tontine.id}
                 nextPosition={(members?.length ?? 0) + 1}
             />
+
+            {isOwner && (
+                <DeleteTontineButton
+                    tontineId={tontine.id}
+                    tontineName={tontine.name}
+                />
+            )}
         </div>
     );
 }

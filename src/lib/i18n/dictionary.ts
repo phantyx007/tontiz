@@ -29,6 +29,13 @@ export const dictionary = {
         "dashboard.mine": "Mes tontines",
         "dashboard.empty": "Tu n'as pas encore de tontine. Crée la première !",
 
+        "upgrade.title": "Passe à l'offre Pro",
+        "upgrade.text":
+            "Le plan gratuit permet 1 tontine. Pour en créer d'autres, il faut l'offre Pro (2 000 FCFA / mois, bientôt disponible). Contacte-nous pour être prévenu dès son ouverture.",
+        "upgrade.seePlans": "Voir les offres",
+        "upgrade.notify": "Me prévenir",
+        "upgrade.close": "Fermer",
+
         "new.title": "Nouvelle tontine",
         "new.name": "Nom (ex : Tontine des amis)",
         "new.amount": "Montant de la cotisation (FCFA)",
@@ -37,6 +44,16 @@ export const dictionary = {
         "new.submit": "Créer la tontine",
         "new.creating": "Création...",
         "new.createError": "Erreur lors de la création.",
+
+        "tontine.limit":
+            "Le plan gratuit est limité à {n} tontine. Supprime-la ou contacte-nous pour passer à une offre Pro.",
+        "tontine.dangerTitle": "Zone dangereuse",
+        "tontine.delete": "Supprimer cette tontine",
+        "tontine.deleting": "Suppression...",
+        "tontine.confirmDelete":
+            "Supprimer la tontine « {name} » ? Les membres, les tours et les cotisations seront effacés définitivement.",
+        "tontine.deleteError":
+            "Suppression impossible. Seul l'administrateur peut supprimer la tontine.",
 
         "detail.perRound": "Cagnotte par tour : {amount} FCFA",
 
@@ -109,6 +126,13 @@ export const dictionary = {
         "dashboard.mine": "My tontines",
         "dashboard.empty": "You don't have a tontine yet. Create your first one!",
 
+        "upgrade.title": "Upgrade to Pro",
+        "upgrade.text":
+            "The free plan allows 1 tontine. To create more, you need the Pro plan (2,000 FCFA / month, coming soon). Contact us to be notified as soon as it opens.",
+        "upgrade.seePlans": "See plans",
+        "upgrade.notify": "Notify me",
+        "upgrade.close": "Close",
+
         "new.title": "New tontine",
         "new.name": "Name (e.g. Friends' tontine)",
         "new.amount": "Contribution amount (FCFA)",
@@ -117,6 +141,16 @@ export const dictionary = {
         "new.submit": "Create tontine",
         "new.creating": "Creating...",
         "new.createError": "Error while creating.",
+
+        "tontine.limit":
+            "The free plan is limited to {n} tontine. Delete it or contact us to move to a Pro plan.",
+        "tontine.dangerTitle": "Danger zone",
+        "tontine.delete": "Delete this tontine",
+        "tontine.deleting": "Deleting...",
+        "tontine.confirmDelete":
+            "Delete the tontine \"{name}\"? Members, rounds and contributions will be permanently erased.",
+        "tontine.deleteError":
+            "Cannot delete. Only the administrator can delete the tontine.",
 
         "detail.perRound": "Pot per round: {amount} FCFA",
 

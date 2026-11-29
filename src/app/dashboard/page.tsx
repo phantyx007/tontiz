@@ -5,6 +5,9 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { T } from "@/lib/i18n/LanguageProvider";
 import type { TranslationKey } from "@/lib/i18n/dictionary";
+import NewTontineButton from "./NewTontineButton";
+
+const FREE_TONTINE_LIMIT = 1;
 
 async function DashboardContent() {
     await connection();
@@ -24,8 +27,13 @@ async function DashboardContent() {
 
     const { data: tontines } = await supabase
         .from("tontines")
-        .select("id, name, contribution_amount, frequency, status")
+        .select("id, name, contribution_amount, frequency, status, created_by")
         .order("created_at", { ascending: false });
+
+    const ownedCount = (tontines ?? []).filter(
+        (t) => t.created_by === data.user.id
+    ).length;
+    const limitReached = ownedCount >= FREE_TONTINE_LIMIT;
 
     return (
         <div className="w-full max-w-md space-y-6">
@@ -36,12 +44,7 @@ async function DashboardContent() {
                 />
             </h1>
 
-            <Link
-                href="/tontines/new"
-                className="block rounded bg-green-600 p-3 text-center font-semibold text-white"
-            >
-                <T k="dashboard.new" />
-            </Link>
+            <NewTontineButton limitReached={limitReached} />
 
             <div className="space-y-3">
                 <h2 className="text-lg font-semibold">

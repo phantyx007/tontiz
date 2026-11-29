@@ -9,6 +9,8 @@ import { useLanguage } from "@/lib/i18n/LanguageProvider";
 const inputClass =
     "w-full rounded border border-gray-400 bg-white p-2 text-black placeholder:text-gray-500";
 
+const FREE_TONTINE_LIMIT = 1;
+
 export default function NewTontinePage() {
     const router = useRouter();
     const supabase = createClient();
@@ -58,6 +60,17 @@ export default function NewTontinePage() {
 
             if (!user) {
                 router.push("/login");
+                return;
+            }
+
+            // Limite du plan gratuit
+            const { count } = await supabase
+                .from("tontines")
+                .select("id", { count: "exact", head: true })
+                .eq("created_by", user.id);
+
+            if ((count ?? 0) >= FREE_TONTINE_LIMIT) {
+                setMessage(t("tontine.limit", { n: FREE_TONTINE_LIMIT }));
                 return;
             }
 
