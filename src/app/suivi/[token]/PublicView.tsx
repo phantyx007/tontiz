@@ -13,6 +13,7 @@ type PublicContribution = {
 
 type PublicRound = {
     round_number: number;
+    cycle: number;
     due_date: string;
     status: string;
     beneficiary: string | null;
@@ -53,6 +54,10 @@ export default function PublicView({ data }: { data: PublicData | null }) {
         );
     }
 
+    const cycles = Array.from(new Set(data.rounds.map((r) => r.cycle ?? 1))).sort(
+        (a, b) => a - b
+    );
+
     return (
         <div className="w-full max-w-md space-y-6 py-8">
             <div>
@@ -70,77 +75,97 @@ export default function PublicView({ data }: { data: PublicData | null }) {
             {data.rounds.length === 0 ? (
                 <p className="text-sm opacity-70">{t("pay.noContrib")}</p>
             ) : (
-                <div className="space-y-3">
+                <div className="space-y-6">
                     <h2 className="text-lg font-semibold">{t("rounds.title")}</h2>
 
-                    {data.rounds.map((r) => {
-                        const total = r.contributions.reduce((s, c) => s + c.amount, 0);
-                        const paid = r.contributions
-                            .filter((c) => c.status === "paid")
-                            .reduce((s, c) => s + c.amount, 0);
-                        const percent = total > 0 ? Math.round((paid / total) * 100) : 0;
+                    {cycles.map((cycle) => {
+                        const cycleRounds = data.rounds.filter(
+                            (r) => (r.cycle ?? 1) === cycle
+                        );
 
                         return (
-                            <div
-                                key={r.round_number}
-                                className="space-y-3 rounded border p-3"
-                            >
-                                <div className="flex items-start justify-between gap-2">
-                                    <div>
-                                        <p className="font-semibold">
-                                            {t("rounds.round", {
-                                                n: r.round_number,
-                                                name: r.beneficiary ?? "?",
-                                            })}
-                                        </p>
-                                        <p className="text-sm opacity-70">
-                                            {t("rounds.due")}
-                                            <D value={r.due_date} />
-                                        </p>
-                                    </div>
-                                    <span className="rounded border px-2 py-0.5 text-xs">
-                                        {t(`round.status.${r.status}` as TranslationKey)}
-                                    </span>
-                                </div>
+                            <div key={cycle} className="space-y-3">
+                                <h3 className="font-semibold text-green-400">
+                                    {t("cycle.title", { n: cycle })}
+                                </h3>
 
-                                <div>
-                                    <p className="text-sm">
-                                        {t("pay.collected", {
-                                            paid: paid.toLocaleString("fr-FR"),
-                                            total: total.toLocaleString("fr-FR"),
-                                        })}
-                                    </p>
-                                    <div className="mt-1 h-2 w-full overflow-hidden rounded bg-gray-700">
+                                {cycleRounds.map((r, index) => {
+                                    const total = r.contributions.reduce(
+                                        (s, c) => s + c.amount,
+                                        0
+                                    );
+                                    const paid = r.contributions
+                                        .filter((c) => c.status === "paid")
+                                        .reduce((s, c) => s + c.amount, 0);
+                                    const percent =
+                                        total > 0 ? Math.round((paid / total) * 100) : 0;
+
+                                    return (
                                         <div
-                                            className="h-full bg-green-600"
-                                            style={{ width: `${percent}%` }}
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="space-y-2">
-                                    {r.contributions.map((c, i) => {
-                                        const status =
-                                            c.status === "paid"
-                                                ? "paid"
-                                                : today && r.due_date < today
-                                                    ? "late"
-                                                    : "pending";
-                                        return (
-                                            <div
-                                                key={i}
-                                                className="flex items-center justify-between gap-2 text-sm"
-                                            >
-                                                <span className="truncate font-medium">{c.member}</span>
-                                                <span
-                                                    className={`shrink-0 rounded px-2 py-0.5 text-xs ${badgeColor[status]}`}
-                                                >
-                                                    {t(`pay.${status}` as TranslationKey)}
+                                            key={r.round_number}
+                                            className="space-y-3 rounded border p-3"
+                                        >
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div>
+                                                    <p className="font-semibold">
+                                                        {t("rounds.round", {
+                                                            n: index + 1,
+                                                            name: r.beneficiary ?? "?",
+                                                        })}
+                                                    </p>
+                                                    <p className="text-sm opacity-70">
+                                                        {t("rounds.due")}
+                                                        <D value={r.due_date} />
+                                                    </p>
+                                                </div>
+                                                <span className="rounded border px-2 py-0.5 text-xs">
+                                                    {t(`round.status.${r.status}` as TranslationKey)}
                                                 </span>
                                             </div>
-                                        );
-                                    })}
-                                </div>
+
+                                            <div>
+                                                <p className="text-sm">
+                                                    {t("pay.collected", {
+                                                        paid: paid.toLocaleString("fr-FR"),
+                                                        total: total.toLocaleString("fr-FR"),
+                                                    })}
+                                                </p>
+                                                <div className="mt-1 h-2 w-full overflow-hidden rounded bg-gray-700">
+                                                    <div
+                                                        className="h-full bg-green-600"
+                                                        style={{ width: `${percent}%` }}
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                {r.contributions.map((c, i) => {
+                                                    const status =
+                                                        c.status === "paid"
+                                                            ? "paid"
+                                                            : today && r.due_date < today
+                                                                ? "late"
+                                                                : "pending";
+                                                    return (
+                                                        <div
+                                                            key={i}
+                                                            className="flex items-center justify-between gap-2 text-sm"
+                                                        >
+                                                            <span className="truncate font-medium">
+                                                                {c.member}
+                                                            </span>
+                                                            <span
+                                                                className={`shrink-0 rounded px-2 py-0.5 text-xs ${badgeColor[status]}`}
+                                                            >
+                                                                {t(`pay.${status}` as TranslationKey)}
+                                                            </span>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
                             </div>
                         );
                     })}

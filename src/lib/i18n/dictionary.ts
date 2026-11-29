@@ -84,6 +84,15 @@ export const dictionary = {
         "rounds.confirm":
             "Générer {n} tours ? Les membres ne pourront plus changer d'ordre facilement ensuite.",
 
+        "cycle.title": "Cycle {n}",
+        "cycle.text":
+            "Tous les tours de ce cycle sont terminés. Tu peux lancer un nouveau cycle avec les mêmes membres : les tours continuent à la suite et l'historique est conservé.",
+        "cycle.new": "Nouveau cycle",
+        "cycle.creating": "Création du cycle...",
+        "cycle.confirm":
+            "Lancer le cycle {n} avec {m} membres ? Les nouveaux tours seront ajoutés à la suite.",
+        "cycle.error": "Impossible de créer le nouveau cycle.",
+
         "round.status.open": "En cours",
         "round.status.upcoming": "À venir",
         "round.status.closed": "Clôturé",
@@ -106,7 +115,8 @@ export const dictionary = {
         "share.whatsapp": "Envoyer sur WhatsApp",
         "share.copy": "Copier le lien",
         "share.copied": "Lien copié ✓",
-        "share.copyError": "Copie impossible. Sélectionne le lien et copie-le à la main.",
+        "share.copyError":
+            "Copie impossible. Sélectionne le lien et copie-le à la main.",
         "share.regenerate": "Nouveau lien",
         "share.confirmRegenerate":
             "Créer un nouveau lien ? L'ancien lien ne fonctionnera plus.",
@@ -202,6 +212,15 @@ export const dictionary = {
         "rounds.min2": "Add at least 2 members before generating rounds.",
         "rounds.confirm":
             "Generate {n} rounds? Members' order will be harder to change afterwards.",
+
+        "cycle.title": "Cycle {n}",
+        "cycle.text":
+            "All rounds of this cycle are over. You can start a new cycle with the same members: rounds continue right after and the history is kept.",
+        "cycle.new": "New cycle",
+        "cycle.creating": "Creating cycle...",
+        "cycle.confirm":
+            "Start cycle {n} with {m} members? The new rounds will be added after the current ones.",
+        "cycle.error": "Could not create the new cycle.",
 
         "round.status.open": "In progress",
         "round.status.upcoming": "Upcoming",

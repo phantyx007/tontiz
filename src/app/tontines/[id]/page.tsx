@@ -10,6 +10,7 @@ import DeleteMemberButton from "./DeleteMemberButton";
 import DeleteTontineButton from "./DeleteTontineButton";
 import EditMemberButton from "./EditMemberButton";
 import GenerateRoundsButton from "./GenerateRoundsButton";
+import NewCycleButton from "./NewCycleButton";
 import RoundCard from "./RoundCard";
 import ShareButton from "./ShareButton";
 
@@ -45,7 +46,7 @@ async function TontineContent({ params }: { params: Promise<{ id: string }> }) {
 
     const { data: rounds } = await supabase
         .from("rounds")
-        .select("id, round_number, due_date, status, beneficiary_id")
+        .select("id, round_number, cycle, due_date, status, beneficiary_id")
         .eq("tontine_id", id)
         .order("round_number", { ascending: true });
 
@@ -60,6 +61,27 @@ async function TontineContent({ params }: { params: Promise<{ id: string }> }) {
             : { data: [] };
 
     const total = (members?.length ?? 0) * tontine.contribution_amount;
+
+    // Regroupement des tours par cycle
+    const allRounds = rounds ?? [];
+    const cycles = Array.from(new Set(allRounds.map((r) => r.cycle))).sort(
+        (a, b) => a - b
+    );
+    const lastCycle = cycles.length > 0 ? cycles[cycles.length - 1] : 1;
+    const lastCycleRounds = allRounds.filter((r) => r.cycle === lastCycle);
+    const lastRound = allRounds[allRounds.length - 1];
+
+    // Le bouton « Nouveau cycle » apparaît quand le cycle est terminé
+    const today = new Date().toISOString().slice(0, 10);
+    const lastCycleIds = new Set(lastCycleRounds.map((r) => r.id));
+    const lastCycleContribs = (contributions ?? []).filter((c) =>
+        lastCycleIds.has(c.round_id)
+    );
+    const allPaid =
+        lastCycleContribs.length > 0 &&
+        lastCycleContribs.every((c) => c.status === "paid");
+    const ended = !!lastRound && lastRound.due_date <= today;
+    const canStartNewCycle = isOwner && !!lastRound && (allPaid || ended);
 
     return (
         <div className="w-full max-w-md space-y-6 py-8">
@@ -121,7 +143,7 @@ async function TontineContent({ params }: { params: Promise<{ id: string }> }) {
                 ))}
             </div>
 
-            {!rounds || rounds.length === 0 ? (
+            {allRounds.length === 0 ? (
                 <GenerateRoundsButton
                     tontineId={tontine.id}
                     startDate={tontine.start_date}
@@ -133,38 +155,68 @@ async function TontineContent({ params }: { params: Promise<{ id: string }> }) {
                     }))}
                 />
             ) : (
-                <div className="space-y-3">
+                <div className="space-y-6">
                     <h2 className="text-lg font-semibold">
                         <T k="rounds.title" />
                     </h2>
-                    {rounds.map((r) => {
-                        const beneficiary = members?.find((m) => m.id === r.beneficiary_id);
 
-                        const roundContributions = (contributions ?? [])
-                            .filter((c) => c.round_id === r.id)
-                            .map((c) => {
-                                const member = members?.find((m) => m.id === c.member_id);
-                                return {
-                                    id: c.id,
-                                    memberName: member?.full_name ?? "?",
-                                    phone: member?.phone ?? null,
-                                    amount: c.amount,
-                                    status: c.status,
-                                };
-                            });
+                    {cycles.map((cycle) => {
+                        const cycleRounds = allRounds.filter((r) => r.cycle === cycle);
 
                         return (
-                            <RoundCard
-                                key={r.id}
-                                tontineName={tontine.name}
-                                roundNumber={r.round_number}
-                                beneficiaryName={beneficiary?.full_name ?? "?"}
-                                dueDate={r.due_date}
-                                roundStatus={r.status}
-                                contributions={roundContributions}
-                            />
+                            <div key={cycle} className="space-y-3">
+                                <h3 className="font-semibold text-green-400">
+                                    <T k="cycle.title" vars={{ n: cycle }} />
+                                </h3>
+
+                                {cycleRounds.map((r, index) => {
+                                    const beneficiary = members?.find(
+                                        (m) => m.id === r.beneficiary_id
+                                    );
+
+                                    const roundContributions = (contributions ?? [])
+                                        .filter((c) => c.round_id === r.id)
+                                        .map((c) => {
+                                            const member = members?.find((m) => m.id === c.member_id);
+                                            return {
+                                                id: c.id,
+                                                memberName: member?.full_name ?? "?",
+                                                phone: member?.phone ?? null,
+                                                amount: c.amount,
+                                                status: c.status,
+                                            };
+                                        });
+
+                                    return (
+                                        <RoundCard
+                                            key={r.id}
+                                            tontineName={tontine.name}
+                                            roundNumber={index + 1}
+                                            beneficiaryName={beneficiary?.full_name ?? "?"}
+                                            dueDate={r.due_date}
+                                            roundStatus={r.status}
+                                            contributions={roundContributions}
+                                        />
+                                    );
+                                })}
+                            </div>
                         );
                     })}
+
+                    {canStartNewCycle && lastRound && (
+                        <NewCycleButton
+                            tontineId={tontine.id}
+                            frequency={tontine.frequency}
+                            amount={tontine.contribution_amount}
+                            members={(members ?? []).map((m) => ({
+                                id: m.id,
+                                payout_position: m.payout_position ?? 0,
+                            }))}
+                            lastRoundNumber={lastRound.round_number}
+                            lastDueDate={lastRound.due_date}
+                            lastCycle={lastCycle}
+                        />
+                    )}
                 </div>
             )}
 
