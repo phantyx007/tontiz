@@ -11,6 +11,7 @@ import DeleteTontineButton from "./DeleteTontineButton";
 import EditMemberButton from "./EditMemberButton";
 import GenerateRoundsButton from "./GenerateRoundsButton";
 import RoundCard from "./RoundCard";
+import ShareButton from "./ShareButton";
 
 async function TontineContent({ params }: { params: Promise<{ id: string }> }) {
     await connection();
@@ -23,7 +24,9 @@ async function TontineContent({ params }: { params: Promise<{ id: string }> }) {
 
     const { data: tontine } = await supabase
         .from("tontines")
-        .select("id, name, contribution_amount, frequency, start_date, created_by")
+        .select(
+            "id, name, contribution_amount, frequency, start_date, created_by, share_token"
+        )
         .eq("id", id)
         .single();
 
@@ -77,6 +80,14 @@ async function TontineContent({ params }: { params: Promise<{ id: string }> }) {
                     />
                 </p>
             </div>
+
+            {isOwner && tontine.share_token && (
+                <ShareButton
+                    tontineId={tontine.id}
+                    tontineName={tontine.name}
+                    shareToken={tontine.share_token}
+                />
+            )}
 
             <div className="space-y-3">
                 <h2 className="text-lg font-semibold">

@@ -99,6 +99,26 @@ export const dictionary = {
         "pay.remind": "Relancer sur WhatsApp",
         "remind.message":
             "Bonjour {name}, petit rappel : ta cotisation de {amount} FCFA pour la tontine « {tontine} » (tour {round}) est attendue pour le {date}. Merci de régler dès que possible. Message envoyé via Tontiz.",
+
+        "share.title": "Partager le suivi",
+        "share.text":
+            "Envoie ce lien aux membres : ils voient qui a payé et qui est en retard, sans compte et sans pouvoir rien modifier. Les numéros de téléphone ne sont pas affichés.",
+        "share.whatsapp": "Envoyer sur WhatsApp",
+        "share.copy": "Copier le lien",
+        "share.copied": "Lien copié ✓",
+        "share.copyError": "Copie impossible. Sélectionne le lien et copie-le à la main.",
+        "share.regenerate": "Nouveau lien",
+        "share.confirmRegenerate":
+            "Créer un nouveau lien ? L'ancien lien ne fonctionnera plus.",
+        "share.error": "Impossible de créer un nouveau lien.",
+        "share.message":
+            "Suis les cotisations de la tontine « {name} » sur Tontiz : {url}",
+
+        "public.readOnly": "Suivi en lecture seule",
+        "public.members": "{n} membres",
+        "public.notFound":
+            "Ce lien n'est pas valide ou a été remplacé. Demande le nouveau lien au gestionnaire de la tontine.",
+        "public.cta": "Gérer ma tontine avec Tontiz",
     },
     en: {
         "home.subtitle": "Manage your tontines simply and transparently.",
@@ -198,6 +218,26 @@ export const dictionary = {
         "pay.remind": "Remind on WhatsApp",
         "remind.message":
             "Hello {name}, a quick reminder: your contribution of {amount} FCFA for the tontine \"{tontine}\" (round {round}) is due on {date}. Please pay as soon as possible. Sent via Tontiz.",
+
+        "share.title": "Share tracking",
+        "share.text":
+            "Send this link to your members: they can see who paid and who is late, with no account and no way to edit anything. Phone numbers are not shown.",
+        "share.whatsapp": "Send on WhatsApp",
+        "share.copy": "Copy link",
+        "share.copied": "Link copied ✓",
+        "share.copyError": "Copy failed. Select the link and copy it manually.",
+        "share.regenerate": "New link",
+        "share.confirmRegenerate":
+            "Create a new link? The old link will stop working.",
+        "share.error": "Could not create a new link.",
+        "share.message":
+            "Follow the contributions of the tontine \"{name}\" on Tontiz: {url}",
+
+        "public.readOnly": "Read-only tracking",
+        "public.members": "{n} members",
+        "public.notFound":
+            "This link is not valid or has been replaced. Ask the tontine manager for the new link.",
+        "public.cta": "Manage my tontine with Tontiz",
     },
 } as const;
 
