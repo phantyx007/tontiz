@@ -13,7 +13,6 @@ const FREE_TONTINE_LIMIT = 1;
 
 export default function NewTontinePage() {
     const router = useRouter();
-    const supabase = createClient();
     const { t } = useLanguage();
 
     const [name, setName] = useState("");
@@ -55,6 +54,9 @@ export default function NewTontinePage() {
         setLoading(true);
 
         try {
+            // Le client est créé ici, au moment du clic (pas pendant le build)
+            const supabase = createClient();
+
             const { data: userData } = await supabase.auth.getUser();
             const user = userData.user;
 
