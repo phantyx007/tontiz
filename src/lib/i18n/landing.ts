@@ -233,7 +233,7 @@ export const landing: Record<"fr" | "en", Content> = {
                     tag: "Bientôt",
                     items: [
                         "Jusqu'à 50 groupes",
-                        "Jusqu'à 300 membres par groupe",
+                        "Jusqu'à 500 membres par groupe",
                         "Tout le palier Standard",
                         "Export des données",
                         "Support prioritaire",
@@ -434,7 +434,7 @@ export const landing: Record<"fr" | "en", Content> = {
                     tag: "Coming soon",
                     items: [
                         "Up to 50 groups",
-                        "Up to 300 members per group",
+                        "Up to 500 members per group",
                         "Everything in Standard",
                         "Data export",
                         "Priority support",

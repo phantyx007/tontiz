@@ -45,7 +45,7 @@ export default function NewTontineButton({
 
                         <div className="flex flex-col gap-2">
                             <Link
-                                href="/#pricing"
+                                href="/billing"
                                 className="rounded bg-green-600 p-2 text-center font-semibold text-white"
                             >
                                 {t("upgrade.seePlans")}
