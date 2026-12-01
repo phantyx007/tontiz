@@ -1,47 +1,61 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { limitsText } from "@/lib/i18n/limits";
+import { billingText } from "@/lib/i18n/billing";
+import type { PlanId } from "@/lib/plans";
 
 const inputClass =
     "w-full rounded border border-gray-400 bg-white p-2 text-black placeholder:text-gray-500";
 
-const FREE_MEMBER_LIMIT = 5;
-
 export default function AddMemberForm({
     tontineId,
     nextPosition,
+    memberLimit,
+    plan,
 }: {
     tontineId: string;
     nextPosition: number;
+    memberLimit: number;
+    plan: PlanId;
 }) {
     const router = useRouter();
-    const supabase = createClient();
-    const { t } = useLanguage();
+    const { t, lang } = useLanguage();
 
     const [fullName, setFullName] = useState("");
     const [phone, setPhone] = useState("");
     const [message, setMessage] = useState("");
+    const [showUpgrade, setShowUpgrade] = useState(false);
     const [loading, setLoading] = useState(false);
+
+    const limitMessage = limitsText[lang].memberLimit
+        .replace("{plan}", billingText[lang].names[plan])
+        .replace("{n}", String(memberLimit));
 
     async function handleAdd() {
         setMessage("");
+        setShowUpgrade(false);
 
         if (!fullName.trim()) {
             setMessage(t("member.nameRequired"));
             return;
         }
 
-        if (nextPosition > FREE_MEMBER_LIMIT) {
-            setMessage(t("member.limit", { n: FREE_MEMBER_LIMIT }));
+        if (nextPosition > memberLimit) {
+            setMessage(limitMessage);
+            setShowUpgrade(true);
             return;
         }
 
         setLoading(true);
 
         try {
+            const supabase = createClient();
+
             const { error } = await supabase.from("members").insert({
                 tontine_id: tontineId,
                 full_name: fullName.trim(),
@@ -49,6 +63,12 @@ export default function AddMemberForm({
                 payout_position: nextPosition,
                 role: "member",
             });
+
+            if (error?.message?.includes("member_limit")) {
+                setMessage(limitMessage);
+                setShowUpgrade(true);
+                return;
+            }
 
             if (error) {
                 setMessage(error.message);
@@ -97,6 +117,15 @@ export default function AddMemberForm({
             </button>
 
             {message && <p className="text-sm text-red-500">{message}</p>}
+
+            {showUpgrade && (
+                <Link
+                    href="/billing"
+                    className="block rounded border border-green-500/60 p-2 text-center text-sm font-semibold text-green-400"
+                >
+                    {limitsText[lang].memberLimitLink}
+                </Link>
+            )}
         </div>
     );
 }

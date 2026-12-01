@@ -5,21 +5,23 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { limitsText } from "@/lib/i18n/limits";
+import { billingText } from "@/lib/i18n/billing";
+import { PLANS, effectivePlan } from "@/lib/plans";
 
 const inputClass =
     "w-full rounded border border-gray-400 bg-white p-2 text-black placeholder:text-gray-500";
 
-const FREE_TONTINE_LIMIT = 1;
-
 export default function NewTontinePage() {
     const router = useRouter();
-    const { t } = useLanguage();
+    const { t, lang } = useLanguage();
 
     const [name, setName] = useState("");
     const [amount, setAmount] = useState("");
     const [frequency, setFrequency] = useState("monthly");
     const [startDate, setStartDate] = useState("");
     const [message, setMessage] = useState("");
+    const [showUpgrade, setShowUpgrade] = useState(false);
     const [loading, setLoading] = useState(false);
 
     // Reprend les infos saisies dans le simulateur de la page d'accueil
@@ -43,8 +45,15 @@ export default function NewTontinePage() {
         }
     }, []);
 
+    function limitMessage(plan: keyof typeof PLANS) {
+        return limitsText[lang].tontineLimit
+            .replace("{plan}", billingText[lang].names[plan])
+            .replace("{n}", String(PLANS[plan].tontines));
+    }
+
     async function handleSubmit() {
         setMessage("");
+        setShowUpgrade(false);
 
         if (!name || !amount || !startDate) {
             setMessage(t("new.fillAll"));
@@ -54,7 +63,6 @@ export default function NewTontinePage() {
         setLoading(true);
 
         try {
-            // Le client est créé ici, au moment du clic (pas pendant le build)
             const supabase = createClient();
 
             const { data: userData } = await supabase.auth.getUser();
@@ -65,14 +73,23 @@ export default function NewTontinePage() {
                 return;
             }
 
-            // Limite du plan gratuit
+            // Limite selon le plan (la base de données la vérifie aussi)
+            const { data: profile } = await supabase
+                .from("profiles")
+                .select("plan, plan_expires_at")
+                .eq("id", user.id)
+                .single();
+
+            const plan = effectivePlan(profile?.plan, profile?.plan_expires_at);
+
             const { count } = await supabase
                 .from("tontines")
                 .select("id", { count: "exact", head: true })
                 .eq("created_by", user.id);
 
-            if ((count ?? 0) >= FREE_TONTINE_LIMIT) {
-                setMessage(t("tontine.limit", { n: FREE_TONTINE_LIMIT }));
+            if ((count ?? 0) >= PLANS[plan].tontines) {
+                setMessage(limitMessage(plan));
+                setShowUpgrade(true);
                 return;
             }
 
@@ -87,6 +104,12 @@ export default function NewTontinePage() {
                 })
                 .select()
                 .single();
+
+            if (error?.message?.includes("tontine_limit")) {
+                setMessage(limitMessage(plan));
+                setShowUpgrade(true);
+                return;
+            }
 
             if (error || !tontine) {
                 setMessage(error?.message ?? t("new.createError"));
@@ -171,6 +194,15 @@ export default function NewTontinePage() {
                 </button>
 
                 {message && <p className="text-sm text-red-500">{message}</p>}
+
+                {showUpgrade && (
+                    <Link
+                        href="/billing"
+                        className="block rounded border border-green-500/60 p-2 text-center text-sm font-semibold text-green-400"
+                    >
+                        {limitsText[lang].seePlans}
+                    </Link>
+                )}
 
                 <Link href="/dashboard" className="block text-sm underline">
                     {t("common.back")}

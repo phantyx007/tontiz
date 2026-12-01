@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { T } from "@/lib/i18n/LanguageProvider";
 import type { TranslationKey } from "@/lib/i18n/dictionary";
+import { PLANS, effectivePlan } from "@/lib/plans";
 import AddMemberForm from "./AddMemberForm";
 import DeleteMemberButton from "./DeleteMemberButton";
 import DeleteTontineButton from "./DeleteTontineButton";
@@ -32,6 +34,20 @@ async function TontineContent({ params }: { params: Promise<{ id: string }> }) {
         .single();
 
     if (!tontine) notFound();
+
+    // Plan du créateur de la tontine (lecture serveur uniquement)
+    const admin = createAdminClient();
+    const { data: ownerProfile } = await admin
+        .from("profiles")
+        .select("plan, plan_expires_at")
+        .eq("id", tontine.created_by)
+        .single();
+
+    const ownerPlan = effectivePlan(
+        ownerProfile?.plan,
+        ownerProfile?.plan_expires_at
+    );
+    const memberLimit = PLANS[ownerPlan].members;
 
     const { data: members } = await supabase
         .from("members")
@@ -223,6 +239,8 @@ async function TontineContent({ params }: { params: Promise<{ id: string }> }) {
             <AddMemberForm
                 tontineId={tontine.id}
                 nextPosition={(members?.length ?? 0) + 1}
+                memberLimit={memberLimit}
+                plan={ownerPlan}
             />
 
             {isOwner && (
