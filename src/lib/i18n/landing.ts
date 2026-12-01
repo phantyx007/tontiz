@@ -1,11 +1,3 @@
-type Plan = {
-    name: string;
-    price: string;
-    tag: string;
-    items: string[];
-    cta: string;
-};
-
 type Content = {
     nav: {
         demo: string;
@@ -65,7 +57,18 @@ type Content = {
     pricing: {
         title: string;
         subtitle: string;
-        plans: Plan[];
+        names: { free: string; pro: string; standard: string; premium: string };
+        available: string;
+        recommended: string;
+        launch: string;
+        perPeriod: string;
+        tontineOne: string;
+        tontines: string;
+        members: string;
+        features: string[];
+        ctaFree: string;
+        ctaPaid: string;
+        note: string;
     };
     faq: {
         title: string;
@@ -162,9 +165,9 @@ export const landing: Record<"fr" | "en", Content> = {
                     text: "Un message de rappel déjà écrit, prêt à envoyer à chaque membre en retard.",
                 },
                 {
-                    icon: "🌍",
-                    title: "Français et anglais",
-                    text: "Changez de langue à tout moment. Les noms restent écrits comme vous les tapez.",
+                    icon: "🔗",
+                    title: "Lien de suivi partageable",
+                    text: "Les membres voient qui a payé, sans compte et sans pouvoir rien modifier.",
                 },
             ],
         },
@@ -181,66 +184,36 @@ export const landing: Record<"fr" | "en", Content> = {
                 },
                 {
                     title: "Suivez et relancez",
-                    text: "Marquez les paiements et relancez les retardataires sur WhatsApp.",
+                    text: "Marquez les paiements, relancez les retardataires sur WhatsApp et partagez le lien de suivi.",
                 },
             ],
         },
         pricing: {
             title: "Des tarifs selon la taille de votre groupe",
             subtitle:
-                "Commencez gratuitement, passez à un palier supérieur quand votre groupe grandit. Prix et limites indicatifs.",
-            plans: [
-                {
-                    name: "Gratuit",
-                    price: "0 FCFA",
-                    tag: "Disponible",
-                    items: [
-                        "1 tontine",
-                        "Jusqu'à 5 membres",
-                        "Suivi des cotisations",
-                        "Relance WhatsApp en un clic",
-                    ],
-                    cta: "Commencer",
-                },
-                {
-                    name: "Pro",
-                    price: "2 000 FCFA / mois",
-                    tag: "Bientôt",
-                    items: [
-                        "Jusqu'à 3 tontines",
-                        "Jusqu'à 30 membres par tontine",
-                        "Historique complet",
-                        "Export PDF",
-                    ],
-                    cta: "Me prévenir",
-                },
-                {
-                    name: "Standard",
-                    price: "5 000 FCFA / mois",
-                    tag: "Bientôt",
-                    items: [
-                        "Jusqu'à 10 groupes",
-                        "Jusqu'à 100 membres par groupe",
-                        "Plusieurs gestionnaires",
-                        "Rapports par tour",
-                        "Cotisations par Mobile Money",
-                    ],
-                    cta: "Me prévenir",
-                },
-                {
-                    name: "Premium",
-                    price: "15 000 FCFA / mois",
-                    tag: "Bientôt",
-                    items: [
-                        "Jusqu'à 50 groupes",
-                        "Jusqu'à 500 membres par groupe",
-                        "Tout le palier Standard",
-                        "Export des données",
-                        "Support prioritaire",
-                    ],
-                    cta: "Me prévenir",
-                },
+                "Commencez gratuitement, passez à un plan supérieur quand votre groupe grandit.",
+            names: {
+                free: "Gratuit",
+                pro: "Pro",
+                standard: "Standard",
+                premium: "Premium",
+            },
+            available: "Disponible",
+            recommended: "Recommandé",
+            launch: "Offre de lancement",
+            perPeriod: "/ 30 jours",
+            tontineOne: "1 tontine",
+            tontines: "{n} tontines",
+            members: "Jusqu'à {m} membres par tontine",
+            features: [
+                "Suivi des cotisations",
+                "Relance WhatsApp en un clic",
+                "Lien de suivi partageable",
+                "Nouveaux cycles de tontine",
             ],
+            ctaFree: "Commencer gratuitement",
+            ctaPaid: "Choisir ce plan",
+            note: "Chaque paiement couvre 30 jours et n'est pas renouvelé automatiquement. Le prix barré est le tarif normal, appliqué après la période de lancement.",
         },
         faq: {
             title: "Questions fréquentes",
@@ -251,23 +224,31 @@ export const landing: Record<"fr" | "en", Content> = {
                 },
                 {
                     q: "Est-ce vraiment gratuit ?",
-                    a: "Oui. Vous pouvez essayer sans compte, puis créer une tontine gratuitement. Des offres Pro, Standard et Premium arriveront pour les groupes plus grands.",
+                    a: "Oui. Vous pouvez essayer sans compte, puis utiliser le plan Gratuit : 1 tontine et jusqu'à 5 membres. Les plans Pro, Standard et Premium sont pour les groupes plus grands.",
+                },
+                {
+                    q: "Comment payer un abonnement ?",
+                    a: "Depuis la page Mon abonnement, vous choisissez un plan et payez en ligne sur une page de paiement sécurisée. Le plan est actif pour 30 jours. Il n'est pas renouvelé automatiquement : vous repayez quand la période se termine.",
                 },
                 {
                     q: "Tontiz convient-il aux associations et aux entreprises ?",
-                    a: "Oui. Les paliers Standard et Premium sont prévus pour les associations, les coopératives et les entreprises qui gèrent plusieurs groupes et beaucoup de membres.",
+                    a: "Oui. Les plans Standard et Premium sont prévus pour les associations, les coopératives et les entreprises qui gèrent plusieurs groupes et beaucoup de membres.",
                 },
                 {
-                    q: "Tontiz garde-t-il mon argent ?",
-                    a: "Non. Tontiz est un outil de suivi : il ne détient ni ne transfère aucun argent. Les paiements restent entre vous et les membres.",
+                    q: "Tontiz garde-t-il l'argent de ma tontine ?",
+                    a: "Non. Tontiz est un outil de suivi : il ne détient ni ne transfère l'argent des cotisations. Les paiements restent entre vous et les membres. Seul l'abonnement à Tontiz se paie en ligne.",
                 },
                 {
                     q: "Mes membres doivent-ils avoir un compte ?",
-                    a: "Non. Il suffit d'ajouter leur nom et leur numéro de téléphone. Seul le gestionnaire a besoin d'un compte.",
+                    a: "Non. Il suffit d'ajouter leur nom et leur numéro de téléphone. Seul le gestionnaire a besoin d'un compte. Les membres suivent la situation avec un lien en lecture seule.",
                 },
                 {
                     q: "Comment fonctionnent les relances ?",
                     a: "Pour chaque membre qui n'a pas payé, un bouton ouvre WhatsApp avec un message déjà rédigé. Vous n'avez plus qu'à l'envoyer.",
+                },
+                {
+                    q: "Que se passe-t-il quand mon abonnement se termine ?",
+                    a: "Vos tontines et vos membres sont conservés. Vous revenez simplement aux limites du plan Gratuit : vous ne pouvez plus en ajouter au-delà, jusqu'à votre prochain paiement.",
                 },
                 {
                     q: "Mes données sont-elles protégées ?",
@@ -363,9 +344,9 @@ export const landing: Record<"fr" | "en", Content> = {
                     text: "A ready-written reminder message, one click away for each late member.",
                 },
                 {
-                    icon: "🌍",
-                    title: "French and English",
-                    text: "Switch language anytime. Names stay written exactly as you type them.",
+                    icon: "🔗",
+                    title: "Shareable tracking link",
+                    text: "Members see who has paid, with no account and no way to edit anything.",
                 },
             ],
         },
@@ -382,66 +363,36 @@ export const landing: Record<"fr" | "en", Content> = {
                 },
                 {
                     title: "Track and remind",
-                    text: "Mark payments and remind late members on WhatsApp.",
+                    text: "Mark payments, remind late members on WhatsApp and share the tracking link.",
                 },
             ],
         },
         pricing: {
             title: "Pricing that fits your group size",
             subtitle:
-                "Start for free, move up a tier as your group grows. Prices and limits are indicative.",
-            plans: [
-                {
-                    name: "Free",
-                    price: "0 FCFA",
-                    tag: "Available",
-                    items: [
-                        "1 tontine",
-                        "Up to 5 members",
-                        "Contribution tracking",
-                        "One-click WhatsApp reminders",
-                    ],
-                    cta: "Get started",
-                },
-                {
-                    name: "Pro",
-                    price: "2,000 FCFA / month",
-                    tag: "Coming soon",
-                    items: [
-                        "Up to 3 tontines",
-                        "Up to 30 members per tontine",
-                        "Full history",
-                        "PDF export",
-                    ],
-                    cta: "Notify me",
-                },
-                {
-                    name: "Standard",
-                    price: "5,000 FCFA / month",
-                    tag: "Coming soon",
-                    items: [
-                        "Up to 10 groups",
-                        "Up to 100 members per group",
-                        "Multiple managers",
-                        "Reports per round",
-                        "Contributions via Mobile Money",
-                    ],
-                    cta: "Notify me",
-                },
-                {
-                    name: "Premium",
-                    price: "15,000 FCFA / month",
-                    tag: "Coming soon",
-                    items: [
-                        "Up to 50 groups",
-                        "Up to 500 members per group",
-                        "Everything in Standard",
-                        "Data export",
-                        "Priority support",
-                    ],
-                    cta: "Notify me",
-                },
+                "Start for free, move up a plan as your group grows.",
+            names: {
+                free: "Free",
+                pro: "Pro",
+                standard: "Standard",
+                premium: "Premium",
+            },
+            available: "Available",
+            recommended: "Recommended",
+            launch: "Launch offer",
+            perPeriod: "/ 30 days",
+            tontineOne: "1 tontine",
+            tontines: "{n} tontines",
+            members: "Up to {m} members per tontine",
+            features: [
+                "Contribution tracking",
+                "One-click WhatsApp reminders",
+                "Shareable tracking link",
+                "New tontine cycles",
             ],
+            ctaFree: "Start for free",
+            ctaPaid: "Choose this plan",
+            note: "Each payment covers 30 days and is not renewed automatically. The crossed-out price is the regular rate, applied after the launch period.",
         },
         faq: {
             title: "Frequently asked questions",
@@ -452,23 +403,31 @@ export const landing: Record<"fr" | "en", Content> = {
                 },
                 {
                     q: "Is it really free?",
-                    a: "Yes. You can try it without an account, then create a tontine for free. Pro, Standard and Premium plans will come for larger groups.",
+                    a: "Yes. You can try it without an account, then use the Free plan: 1 tontine and up to 5 members. The Pro, Standard and Premium plans are for larger groups.",
+                },
+                {
+                    q: "How do I pay for a subscription?",
+                    a: "From the My subscription page, you pick a plan and pay online on a secure payment page. The plan is active for 30 days. It is not renewed automatically: you pay again when the period ends.",
                 },
                 {
                     q: "Is Tontiz suitable for associations and companies?",
-                    a: "Yes. The Standard and Premium tiers are designed for associations, cooperatives and companies that manage several groups and many members.",
+                    a: "Yes. The Standard and Premium plans are designed for associations, cooperatives and companies that manage several groups and many members.",
                 },
                 {
-                    q: "Does Tontiz hold my money?",
-                    a: "No. Tontiz is a tracking tool: it neither holds nor transfers any money. Payments stay between you and your members.",
+                    q: "Does Tontiz hold my tontine's money?",
+                    a: "No. Tontiz is a tracking tool: it neither holds nor transfers the contribution money. Payments stay between you and your members. Only the Tontiz subscription is paid online.",
                 },
                 {
                     q: "Do my members need an account?",
-                    a: "No. Just add their name and phone number. Only the manager needs an account.",
+                    a: "No. Just add their name and phone number. Only the manager needs an account. Members follow the situation with a read-only link.",
                 },
                 {
                     q: "How do reminders work?",
                     a: "For each member who hasn't paid, a button opens WhatsApp with a ready-written message. You just have to send it.",
+                },
+                {
+                    q: "What happens when my subscription ends?",
+                    a: "Your tontines and members are kept. You simply go back to the Free plan limits: you can't add more beyond them until your next payment.",
                 },
                 {
                     q: "Is my data protected?",

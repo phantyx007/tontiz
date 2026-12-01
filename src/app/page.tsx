@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { landing } from "@/lib/i18n/landing";
+import { PLANS, PAID_PLANS, REGULAR_PRICE } from "@/lib/plans";
 
-// les coordonnées
+// À REMPLACER par tes vraies coordonnées
 const WHATSAPP_NUMBER = "22893817476";
 const CONTACT_EMAIL = "rioxconstant06@gmail.com";
 
@@ -14,6 +15,8 @@ const section = "mx-auto w-full max-w-5xl px-4 py-16";
 const card = "rounded-lg border border-white/10 bg-white/5 p-5";
 const inputClass =
   "w-full rounded border border-gray-400 bg-white p-2 text-black placeholder:text-gray-500";
+
+const fmt = (n: number) => n.toLocaleString("fr-FR");
 
 function fill(text: string, vars: Record<string, string | number>) {
   let out = text;
@@ -224,6 +227,7 @@ function Demo() {
 export default function Home() {
   const { lang } = useLanguage();
   const c = landing[lang];
+  const p = c.pricing;
 
   return (
     <div className="min-h-screen scroll-smooth">
@@ -341,51 +345,114 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Tarifs */}
+      {/* Tarifs (prix et limites lus dans src/lib/plans.ts) */}
       <section id="pricing" className={section}>
-        <h2 className="text-center text-3xl font-bold">{c.pricing.title}</h2>
-        <p className="mx-auto mb-8 mt-2 max-w-2xl text-center opacity-70">
-          {c.pricing.subtitle}
+        <h2 className="text-center text-3xl font-bold">{p.title}</h2>
+        <p className="mx-auto mb-10 mt-2 max-w-2xl text-center opacity-70">
+          {p.subtitle}
         </p>
+
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {c.pricing.plans.map((plan, i) => (
-            <div
-              key={plan.name}
-              className={`${card} flex flex-col ${i === 0 ? "border-green-500/60" : ""
-                }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-xl font-semibold">{plan.name}</h3>
-                <span className="rounded-full border border-white/30 px-2 py-0.5 text-xs">
-                  {plan.tag}
-                </span>
-              </div>
-              <p className="mt-3 text-lg font-bold text-green-400">
-                {plan.price}
-              </p>
-              <ul className="mt-4 flex-1 space-y-2 text-sm">
-                {plan.items.map((it) => (
-                  <li key={it}>✓ {it}</li>
-                ))}
-              </ul>
-              {i === 0 ? (
-                <a
-                  href="#demo"
-                  className="mt-5 block rounded bg-green-600 py-2 text-center font-semibold text-white"
-                >
-                  {plan.cta}
-                </a>
-              ) : (
-                <a
-                  href="#contact"
-                  className="mt-5 block rounded border border-white/30 py-2 text-center font-semibold"
-                >
-                  {plan.cta}
-                </a>
-              )}
+          {/* Gratuit */}
+          <div className="flex flex-col rounded-lg border border-white/15 p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-xl font-semibold">{p.names.free}</h3>
+              <span className="rounded-full border border-green-500/60 px-2 py-0.5 text-xs text-green-400">
+                {p.available}
+              </span>
             </div>
-          ))}
+            <p className="mt-4 text-3xl font-bold">0</p>
+            <p className="text-sm opacity-60">FCFA</p>
+
+            <ul className="mt-5 flex-1 space-y-2 text-sm">
+              <li>✓ {p.tontineOne}</li>
+              <li>✓ {fill(p.members, { m: PLANS.free.members })}</li>
+              {p.features.map((f) => (
+                <li key={f}>✓ {f}</li>
+              ))}
+            </ul>
+
+            <a
+              href="#demo"
+              className="mt-5 block rounded bg-green-600 py-2 text-center font-semibold text-white"
+            >
+              {p.ctaFree}
+            </a>
+          </div>
+
+          {/* Plans payants */}
+          {PAID_PLANS.map((id) => {
+            const price = PLANS[id].price;
+            const regular = REGULAR_PRICE[id];
+            const percent =
+              regular && regular > price
+                ? Math.round(((regular - price) / regular) * 100)
+                : 0;
+            const highlighted = id === "standard";
+
+            return (
+              <div
+                key={id}
+                className={`relative flex flex-col rounded-lg border p-5 ${highlighted
+                  ? "border-green-500 bg-green-500/5"
+                  : "border-white/15"
+                  }`}
+              >
+                {highlighted && (
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-green-600 px-3 py-0.5 text-xs font-semibold text-white">
+                    {p.recommended}
+                  </span>
+                )}
+
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xl font-semibold">{p.names[id]}</h3>
+                  {percent > 0 && (
+                    <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
+                      -{percent}%
+                    </span>
+                  )}
+                </div>
+
+                <div className="mt-4">
+                  {regular && regular > price && (
+                    <p className="text-sm line-through opacity-60">
+                      {fmt(regular)} FCFA
+                    </p>
+                  )}
+                  <p className="text-3xl font-bold text-green-400">
+                    {fmt(price)}
+                  </p>
+                  <p className="text-sm opacity-60">FCFA {p.perPeriod}</p>
+                  {percent > 0 && (
+                    <p className="mt-1 text-xs text-green-400">{p.launch}</p>
+                  )}
+                </div>
+
+                <ul className="mt-5 flex-1 space-y-2 text-sm">
+                  <li>✓ {fill(p.tontines, { n: PLANS[id].tontines })}</li>
+                  <li>✓ {fill(p.members, { m: PLANS[id].members })}</li>
+                  {p.features.map((f) => (
+                    <li key={f}>✓ {f}</li>
+                  ))}
+                </ul>
+
+                <Link
+                  href="/billing"
+                  className={`mt-5 block rounded py-2 text-center font-semibold ${highlighted
+                    ? "bg-green-600 text-white"
+                    : "border border-white/40"
+                    }`}
+                >
+                  {p.ctaPaid}
+                </Link>
+              </div>
+            );
+          })}
         </div>
+
+        <p className="mx-auto mt-6 max-w-2xl text-center text-xs opacity-60">
+          {p.note}
+        </p>
       </section>
 
       {/* FAQ */}
